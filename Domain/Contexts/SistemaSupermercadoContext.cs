@@ -203,8 +203,8 @@ public partial class SistemaSupermercadoContext : DbContext
             entity.Property(e => e.SubTotal)
                   .HasPrecision(18, 2);
 
-            entity.Property(e => e.Descuento)
-                  .HasPrecision(18, 2);
+            entity.Property(e => e.Porcentaje_Descuento)
+                  .HasPrecision(5, 2);
         });
 
         modelBuilder.Entity<CategoriaResponse>(entity =>

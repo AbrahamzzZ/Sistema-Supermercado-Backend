@@ -19,20 +19,6 @@ namespace APIRestSistemaVentas.Controllers
             _ventaService = ventaService;
         }
 
-        // GET: api/venta/numero-documento
-        [HttpGet("numero-documento")]
-        [SwaggerOperation(
-            Summary = "Obtener número de documento de venta",
-            Description = "Genera o retorna el siguiente número de documento disponible para registrar una venta."
-        )]
-        [SwaggerResponse(200, "Número de documento obtenido correctamente")]
-        [SwaggerResponse(401, "No autorizado")]
-        public async Task<ActionResult> ObtenerNumeroDocumento()
-        {
-            var response = await _ventaService.ObtenerNumeroDocumentoAsync();
-            return Ok(response);
-        }
-
         // GET: api/venta/{numeroDocumento}
         [HttpGet("{numeroDocumento}")]
         [SwaggerOperation(

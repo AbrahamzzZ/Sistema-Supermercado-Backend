@@ -900,12 +900,12 @@ BEGIN
     SELECT @TotalCount = COUNT(*) FROM VW_PRODUCTO
     WHERE (@Filtro = '' OR CODIGO LIKE @SearchTerm OR  NOMBRE_PRODUCTO LIKE @SearchTerm OR DESCRIPCION LIKE @SearchTerm OR NOMBRE_CATEGORIA LIKE @SearchTerm OR
     PAIS_ORIGEN LIKE @SearchTerm OR CONVERT(VARCHAR(10), PRECIO_COMPRA) LIKE @SearchTerm OR CONVERT(VARCHAR(10), PRECIO_VENTA) LIKE @SearchTerm OR
-    CASE WHEN ESTADO = 1 THEN 'No Agotado' ELSE 'Agotado' END LIKE @SearchTerm);
+    CASE WHEN ESTADO = 1 THEN 'Agotado' ELSE 'No Agotado' END LIKE @SearchTerm);
 
     SELECT * FROM VW_PRODUCTO
     WHERE (@Filtro = '' OR  CODIGO LIKE @SearchTerm OR  NOMBRE_PRODUCTO LIKE @SearchTerm OR DESCRIPCION LIKE @SearchTerm OR NOMBRE_CATEGORIA LIKE @SearchTerm OR
     PAIS_ORIGEN LIKE @SearchTerm OR CONVERT(VARCHAR(10), PRECIO_COMPRA) LIKE @SearchTerm OR CONVERT(VARCHAR(10), PRECIO_VENTA) LIKE @SearchTerm OR
-    CASE WHEN ESTADO = 1 THEN 'No Agotado' ELSE 'Agotado' END LIKE @SearchTerm)
+    CASE WHEN ESTADO = 1 THEN 'Agotado' ELSE 'No Agotado' END LIKE @SearchTerm)
     ORDER BY ID_PRODUCTO 
     OFFSET (@PageNumber - 1) * @PageSize ROWS
     FETCH NEXT @PageSize ROWS ONLY;
@@ -1302,9 +1302,21 @@ ID_PRODUCTO int references PRODUCTO (ID_PRODUCTO),
 PRECIO_VENTA decimal (10,2),
 CANTIDAD int,
 SUBTOTAL decimal (10,2),
-DESCUENTO decimal (10,2),
+PORCENTAJE_DESCUENTO decimal (5,2), -- % de la oferta aplicada (VENTA.DESCUENTO, en cambio, es el monto en dinero)
 FECHA_REGISTRO datetime default getdate()
 );
+
+-- Último número de documento emitido. PA_REGISTRAR_VENTA lo incrementa dentro de su transacción:
+-- solo bloquea esta fila (no toda la tabla VENTA) y, si la venta falla, el incremento se deshace.
+CREATE TABLE CORRELATIVO_DOCUMENTO (
+    NOMBRE VARCHAR(30) PRIMARY KEY,
+    ULTIMO_NUMERO INT NOT NULL
+);
+GO
+
+INSERT INTO CORRELATIVO_DOCUMENTO (NOMBRE, ULTIMO_NUMERO)
+SELECT 'VENTA', ISNULL(MAX(TRY_CAST(NUMERO_DOCUMENTO AS INT)), 0) FROM VENTA;
+GO
 
 CREATE TYPE [dbo].[TI_Detalle_Venta] AS TABLE (
     [Id_Producto] INT NOT NULL,
@@ -1363,7 +1375,7 @@ CREATE PROCEDURE PA_OBTENER_DETALLES_VENTA(
 
 )AS
 BEGIN
-    SELECT p.ID_PRODUCTO, p.NOMBRE_PRODUCTO AS PRODUCTOS, dv.PRECIO_VENTA, dv.CANTIDAD, dv.SUBTOTAL, dv.DESCUENTO FROM DETALLE_VENTA dv
+    SELECT p.ID_PRODUCTO, p.NOMBRE_PRODUCTO AS PRODUCTOS, dv.PRECIO_VENTA, dv.CANTIDAD, dv.SUBTOTAL, dv.PORCENTAJE_DESCUENTO FROM DETALLE_VENTA dv
     inner join PRODUCTO p on p.ID_PRODUCTO = dv.ID_PRODUCTO
     WHERE dv.ID_VENTA = @Id_Venta;
 END;
@@ -1410,6 +1422,7 @@ BEGIN
         NOMBRE NVARCHAR(30),
         CANTIDAD INT,
         STOCK INT,
+        AGOTADO BIT,
         PRECIO DECIMAL(10,2),
         PORCENTAJE DECIMAL(5,2),
         SUBTOTAL DECIMAL(10,2)
@@ -1423,12 +1436,20 @@ BEGIN
 
         -- Bloquea las filas de los productos ya que dos cajas no pueden vender la misma unidad
         UPDATE I
-        SET I.NOMBRE = P.NOMBRE_PRODUCTO, I.STOCK = P.STOCK, I.PRECIO = P.PRECIO_VENTA
+        SET I.NOMBRE = P.NOMBRE_PRODUCTO, I.STOCK = P.STOCK, I.PRECIO = P.PRECIO_VENTA, I.AGOTADO = ISNULL(P.ESTADO, 0)
         FROM @ITEMS I
         INNER JOIN PRODUCTO P WITH (UPDLOCK, HOLDLOCK) ON P.ID_PRODUCTO = I.ID_PRODUCTO;
 
         IF EXISTS (SELECT 1 FROM @ITEMS WHERE PRECIO IS NULL)
             THROW 50006, 'Uno o más productos no existen.', 1;
+
+        -- PRODUCTO.ESTADO = 1 significa "Agotado" (checkbox del formulario de producto): no se puede vender
+        IF EXISTS (SELECT 1 FROM @ITEMS WHERE AGOTADO = 1)
+        BEGIN
+            SELECT @MENSAJE = N'Productos marcados como agotados: ' + STRING_AGG(NOMBRE, N', ')
+            FROM @ITEMS WHERE AGOTADO = 1;
+            THROW 50009, @MENSAJE, 1;
+        END
 
         IF EXISTS (SELECT 1 FROM @ITEMS WHERE STOCK < CANTIDAD)
         BEGIN
@@ -1463,8 +1484,15 @@ BEGIN
 
         SET @MONTO_CAMBIO = @MONTO_PAGO - @MONTO_TOTAL;
 
-        -- Número de documento: siguiente número, con bloqueo para que no se repita entre cajas
-        DECLARE @SIGUIENTE INT = ISNULL((SELECT MAX(TRY_CAST(NUMERO_DOCUMENTO AS INT)) FROM VENTA WITH (UPDLOCK, HOLDLOCK)), 0) + 1;
+        -- Número de documento: se toma del contador en una sola operación atómica.
+        -- La fila queda bloqueada hasta el COMMIT, así dos cajas nunca obtienen el mismo número.
+        DECLARE @SIGUIENTE INT;
+        UPDATE CORRELATIVO_DOCUMENTO
+        SET @SIGUIENTE = ULTIMO_NUMERO = ULTIMO_NUMERO + 1
+        WHERE NOMBRE = 'VENTA';
+
+        IF @SIGUIENTE IS NULL
+            THROW 50010, 'No está configurado el correlativo de documentos de venta.', 1;
         SET @NUMERO_DOCUMENTO = CASE WHEN @SIGUIENTE < 100000
         THEN RIGHT('0000' + CAST(@SIGUIENTE AS VARCHAR(10)), 5)
         ELSE CAST(@SIGUIENTE AS VARCHAR(10)) END;
@@ -1474,7 +1502,7 @@ BEGIN
 
         DECLARE @ID_VENTA INT = SCOPE_IDENTITY();
 
-        INSERT INTO DETALLE_VENTA (ID_VENTA, ID_PRODUCTO, PRECIO_VENTA, CANTIDAD, SUBTOTAL, DESCUENTO)
+        INSERT INTO DETALLE_VENTA (ID_VENTA, ID_PRODUCTO, PRECIO_VENTA, CANTIDAD, SUBTOTAL, PORCENTAJE_DESCUENTO)
         SELECT @ID_VENTA, ID_PRODUCTO, PRECIO, CANTIDAD, SUBTOTAL, PORCENTAJE FROM @ITEMS;
 
         UPDATE P
@@ -1572,6 +1600,39 @@ AS
 BEGIN
     INSERT INTO LOG (Codigo, Mensaje, Detalle, ID_Usuario, ENDPOINT, METODO, NIVEL)
     VALUES (@Codigo, @Mensaje, @Detalle, @ID_Usuario, @EndPoint, @Metodo, @Nivel);
+END;
+GO
+
+-- Borra los LOG antiguos: ERROR después de @DIAS_ERROR días; INFO, WARNING (y cualquier otro nivel)
+-- después de @DIAS_INFORMACION días. Lo ejecuta una vez al día LimpiezaLogService desde la API.
+-- Borra por lotes para no bloquear la tabla LOG mientras la aplicación sigue registrando.
+CREATE PROCEDURE PA_LIMPIAR_LOG(
+    @DIAS_INFORMACION INT = 30,
+    @DIAS_ERROR INT = 90,
+    @TAMANO_LOTE INT = 5000,
+    @ELIMINADOS INT OUTPUT
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @DIAS_INFORMACION < 1 OR @DIAS_ERROR < 1 OR @TAMANO_LOTE < 1
+        THROW 50011, 'Los días de retención y el tamaño de lote deben ser mayores que 0.', 1;
+
+    DECLARE @LIMITE_INFORMACION DATETIME = DATEADD(DAY, -@DIAS_INFORMACION, GETDATE());
+    DECLARE @LIMITE_ERROR DATETIME = DATEADD(DAY, -@DIAS_ERROR, GETDATE());
+    DECLARE @FILAS INT = 1;
+    SET @ELIMINADOS = 0;
+
+    WHILE @FILAS > 0
+    BEGIN
+        DELETE TOP (@TAMANO_LOTE) FROM LOG
+        WHERE (NIVEL = 'ERROR' AND FECHA < @LIMITE_ERROR)
+           OR (ISNULL(NIVEL, '') <> 'ERROR' AND FECHA < @LIMITE_INFORMACION);
+
+        SET @FILAS = @@ROWCOUNT;
+        SET @ELIMINADOS += @FILAS;
+    END
 END;
 GO
 

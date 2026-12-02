@@ -14,7 +14,8 @@ public partial class DetalleVentum
 
     public decimal? Subtotal { get; set; }
 
-    public decimal? Descuento { get; set; }
+    // Porcentaje de la oferta aplicada (no es un monto)
+    public decimal? PorcentajeDescuento { get; set; }
 
     public DateTime? FechaRegistro { get; set; }
 

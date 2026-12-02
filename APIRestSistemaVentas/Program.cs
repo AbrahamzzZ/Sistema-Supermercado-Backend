@@ -1,5 +1,6 @@
 using APIRestSistemaVentas.Middleware;
 using APIRestSistemaVentas.Security;
+using APIRestSistemaVentas.Tareas;
 using Domain.Contexts;
 using Infrastructure.Extensions;
 using Infrastructure.Helpers;
@@ -76,6 +77,9 @@ builder.Services.AddMemoryCache();
 
 // Límite de peticiones por usuario / IP (ver Seguridad/LimitePeticiones.cs)
 builder.Services.AddLimitePeticiones(builder.Configuration);
+
+// Limpieza diaria de la tabla LOG (ver Tareas/LimpiezaLogService.cs)
+builder.Services.AddLimpiezaLog(builder.Configuration);
 
 // Agregar servicios para controladores
 builder.Services.AddControllers();

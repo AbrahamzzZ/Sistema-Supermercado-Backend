@@ -14,9 +14,9 @@ namespace Domain.Contexts.Configuration
 
             builder.Property(e => e.IdDetalleVenta).HasColumnName("ID_DETALLE_VENTA");
             builder.Property(e => e.Cantidad).HasColumnName("CANTIDAD");
-            builder.Property(e => e.Descuento)
-                .HasColumnType("decimal(10, 2)")
-                .HasColumnName("DESCUENTO");
+            builder.Property(e => e.PorcentajeDescuento)
+                .HasColumnType("decimal(5, 2)")
+                .HasColumnName("PORCENTAJE_DESCUENTO");
             builder.Property(e => e.FechaRegistro)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime")

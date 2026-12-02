@@ -7,6 +7,8 @@ namespace Infrastructure.Services.business
 {
     public class AuditoriaService : IAuditoriaService
     {
+        public const string ClaveExcepcionAuditada = "AuditoriaRegistrada";
+        public static bool YaAuditada(Exception ex) => ex.Data.Contains(ClaveExcepcionAuditada) && ex.Data[ClaveExcepcionAuditada] is true;
         private readonly ILogRepository _logRepository;
         private readonly ICurrentUser _currentUser;
         private readonly IRequestContext _requestContext;
@@ -71,6 +73,10 @@ namespace Infrastructure.Services.business
         // Registra un log de error del sistema (excepciones)
         public async Task RegistrarErrorAsync(string operacion, Exception ex)
         {
+            // Marca la excepción como auditada: los servicios la vuelven a lanzar y así
+            // ErrorHandlerMiddleware sabe que no debe registrarla por segunda vez.
+            ex.Data[ClaveExcepcionAuditada] = true;
+
             var log = new Log
             {
                 Codigo = $"ERR-{DateTime.Now:yyyyMMddHHmmss}",
