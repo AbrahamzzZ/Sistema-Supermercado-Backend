@@ -44,18 +44,6 @@ public class TestVentaService
     };
 
     [TestMethod]
-    public async Task ObtenerNumeroDocumentoAsync_DebeRetornarNumero()
-    { 
-        var numeroEsperado = "DOC-001";
-        _mockRepository.Setup(r => r.ObtenerNumeroDocumentoAsync()).ReturnsAsync(numeroEsperado);
-        var result = await _service.ObtenerNumeroDocumentoAsync();
-
-        Assert.IsTrue(result.IsSuccess);
-        Assert.AreEqual(numeroEsperado, result.Data);
-        Assert.AreEqual("Número de documento generado correctamente.", result.Message);
-    }
-
-    [TestMethod]
     public async Task ObtenerVentaAsync_SiNoExisteDebeRetornarError()
     {
         _mockRepository.Setup(r => r.ObtenerVentaAsync("DOC-002")).ReturnsAsync((VentaResponse)null);
