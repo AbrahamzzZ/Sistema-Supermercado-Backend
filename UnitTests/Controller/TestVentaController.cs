@@ -22,22 +22,6 @@ public class TestVentaController
 
 
     [TestMethod]
-    public async Task ObtenerNumeroDocumento_DebeRetornarOk()
-    {
-        var response = new ApiResponse<string> { IsSuccess = true, Message = "OK", Data = "VEN-0001" };
-
-        _mockService.Setup(s => s.ObtenerNumeroDocumentoAsync())
-                    .ReturnsAsync(response);
-
-        var actionResult = await _controller.ObtenerNumeroDocumento();
-        var okResult = actionResult as OkObjectResult;
-
-        Assert.IsNotNull(okResult);
-        Assert.AreEqual(200, okResult.StatusCode);
-        Assert.AreEqual(response, okResult.Value);
-    }
-
-    [TestMethod]
     public async Task ObtenerVenta_DebeRetornarOk_ConVenta()
     {
         var response = new ApiResponse<VentaResponse> { IsSuccess = true, Message = "OK", Data = new VentaResponse { Numero_Documento = "VEN-0001", Monto_Total = 100, Id_Cliente = 1 } };

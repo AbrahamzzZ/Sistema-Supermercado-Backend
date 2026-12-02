@@ -22,23 +22,6 @@ namespace Infrastructure.Services
             _currentUser = currentUser;
         }
 
-        public async Task<ApiResponse<string>> ObtenerNumeroDocumentoAsync()
-        {
-            try
-            {
-                var numero = await _ventaRepository.ObtenerNumeroDocumentoAsync();
-
-                await _auditoriaService.RegistrarExitoAsync("Obtener Número Documento Venta", $"Número generado: {numero}");
-
-                return new ApiResponse<string>{ IsSuccess = true, Message = "Número de documento generado correctamente.", Data = numero };
-            }
-            catch (Exception ex)
-            {
-                await _auditoriaService.RegistrarErrorAsync("Obtener Número Documento Venta", ex);
-                throw;
-            }
-        }
-
         public async Task<ApiResponse<VentaResponse>> ObtenerVentaAsync(string numeroDocumento)
         {
             try

@@ -17,17 +17,6 @@ namespace Infrastructure.Repository
             _context = context;
         }
 
-        // Número referencial para mostrar en pantalla; el definitivo lo asigna PA_REGISTRAR_VENTA al guardar
-        public async Task<string> ObtenerNumeroDocumentoAsync()
-        {
-            var ultimo = await _context.Database
-                .SqlQueryRaw<int?>("SELECT MAX(TRY_CAST(NUMERO_DOCUMENTO AS INT)) AS [Value] FROM VENTA")
-                .SingleAsync();
-
-            var siguiente = (ultimo ?? 0) + 1;
-            return siguiente < 100000 ? siguiente.ToString("D5") : siguiente.ToString();
-        }
-
         public async Task<VentaResponse?> ObtenerVentaAsync(string numeroDocumento)
         {
             var resultado = await _context.VentaDto
@@ -46,8 +35,6 @@ namespace Infrastructure.Repository
                 .ToListAsync();
         }
 
-        // El procedimiento calcula precios, ofertas, totales, cambio y número de documento.
-        // Sus errores de negocio llegan como THROW 50001..50099 y se convierten en ReglaNegocioException.
         public async Task<VentaRegistradaResponse> RegistrarVentaAsync(Ventas ventaDto, int idUsuario)
         {
             var tablaDetalle = new DataTable();
