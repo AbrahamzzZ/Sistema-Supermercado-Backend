@@ -2151,35 +2151,6 @@
       "name": "Venta",
       "item": [
         {
-          "name": "Obtener-Numero-Documento-Venta",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "accept",
-                "value": "*/*"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{TOKEN}}"
-              }
-            ],
-            "url": {
-              "raw": "{{BASE}}/api/Venta/numero-documento",
-              "host": [
-                "{{BASE}}"
-              ],
-              "path": [
-                "api",
-                "Venta",
-                "numero-documento"
-              ]
-            },
-            "description": "Generated from cURL: curl -X 'GET' \\\r\n  'http://localhost:5299/api/Venta/numero-documento' \\\r\n  -H 'accept: */*' \\\r\n  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWJyYWhhbSBBbmRyZXMgRmFyZmFuIFNhbmNoZXoiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJoZXJtYW5vc2ZhcmZhbkBnbWFpbC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhZG9yIiwiY29kaWdvIjoiMDAwMDEiLCJwZXJtaXNvIjpbIi91c3VhcmlvIiwiL2NvbXByYSIsIi92ZW50YSIsIi9wcm9kdWN0byIsIi9jYXRlZ29yaWEiLCIvY2xpZW50ZSIsIi9wcm92ZWVkb3IiLCIvdHJhbnNwb3J0aXN0YSIsIi9vZmVydGEiLCIvc3VjdXJzYWwiLCIvbmVnb2Npby8xIiwiL2xvZyJdLCJleHAiOjE3NzI5NTE2MDAsImlzcyI6IlN1cGVybWVyY2Fkb0FQSSIsImF1ZCI6IlN1cGVybWVyY2Fkb0NsaWVudCJ9.t1D0es-aczzwFZ48R9y0bz_Y8LuN60G1BUuoKIrHXls'"
-          },
-          "response": []
-        },
-        {
           "name": "Obtener-Venta",
           "request": {
             "method": "GET",
