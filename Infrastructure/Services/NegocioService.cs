@@ -18,9 +18,9 @@ namespace Infrastructure.Services
         private readonly IAuditoriaService _auditoriaService;
         private readonly ICurrentUser _currentUserService;
         private readonly IValidator<Negocio> _validator;
-        private readonly OllamaClient _ollama;
+        private readonly IAssistantClient _assistant;
 
-        public NegocioService(INegocioRepository negocioRepository, IProductoRepository productoRepository, ICategoriaRepository categoriaRepository, ICurrentUser currentUserService, IValidator<Negocio> validator, OllamaClient ollama, IAuditoriaService auditoriaService)
+        public NegocioService(INegocioRepository negocioRepository, IProductoRepository productoRepository, ICategoriaRepository categoriaRepository, ICurrentUser currentUserService, IValidator<Negocio> validator, IAssistantClient assistant, IAuditoriaService auditoriaService)
         {
             _negocioRepository = negocioRepository;
             _productoRepository = productoRepository;
@@ -28,7 +28,7 @@ namespace Infrastructure.Services
             _categoriaRepository = categoriaRepository;
             _currentUserService = currentUserService;
             _validator = validator;
-            _ollama = ollama;
+            _assistant = assistant;
         }
 
         public async Task<ApiResponse<Negocio>> ObtenerNegocioAsync(int idNegocio)
@@ -202,8 +202,25 @@ namespace Infrastructure.Services
                     };
             }
 
-            string promptFinal = $@"Analiza estos datos y responde en máximo 3 líneas: {datos} Pregunta: {promptUsuario}";
-            var respuesta = await _ollama.GenerateAsync(promptFinal);
+            string promptFinal = $"Datos del negocio:\n{datos}\n\nPregunta: {promptUsuario}";
+
+            string respuesta;
+            try
+            {
+                respuesta = await _assistant.GenerateAsync(promptFinal);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
+                                       or System.Text.Json.JsonException or InvalidOperationException)
+            {
+                // Sin clave, sin conexión, tiempo agotado o respuesta inválida: se registra y se responde con un mensaje controlado
+                await _auditoriaService.RegistrarErrorAsync("Análisis IA", ex);
+
+                return new ApiResponse<object>
+                {
+                    IsSuccess = false,
+                    Message = Mensajes.MESSAGE_IA_NO_DISPONIBLE
+                };
+            }
 
             return new ApiResponse<object>
             {
