@@ -6,7 +6,6 @@ WORKDIR /app
 EXPOSE 8080
 
 ENV ASPNETCORE_URLS=http://0.0.0.0:8080
-# La cadena de conexión, la clave JWT y Ollama se pasan como variables de entorno (docker-compose + .env)
 
 # BUILD
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
