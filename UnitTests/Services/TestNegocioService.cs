@@ -1,4 +1,5 @@
 using Domain.Models;
+using Domain.Models.Dto.Response.Categoria;
 using Domain.Models.Dto.Response.Negocio;
 using FluentValidation;
 using FluentValidation.Results;
@@ -21,6 +22,7 @@ public class TestNegocioService
     private Mock<IValidator<Negocio>> _mockValidator;
     private Mock<ICurrentUser> _mockCurrentUser;
     private Mock<IAuditoriaService> _mockAuditoria;
+    private Mock<IAssistantClient> _mockAssistant;
     private NegocioService _service;
 
     [TestInitialize]
@@ -33,13 +35,15 @@ public class TestNegocioService
         _mockCurrentUser = new Mock<ICurrentUser>();
         _mockCurrentUser.Setup(user => user.GetUserId()).Returns(1);
         _mockAuditoria = new Mock<IAuditoriaService>();
+        _mockAssistant = new Mock<IAssistantClient>();
+        _mockAssistant.Setup(a => a.GenerateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync("respuesta de la IA");
         _service = new NegocioService(
             _mockRepository.Object,
             _mockProductoRepository.Object,
             _mockCategoriaRepository.Object,
             _mockCurrentUser.Object,
             _mockValidator.Object,
-            new OllamaClient(new HttpClient(), new OllamaOptions()),
+            _mockAssistant.Object,
             _mockAuditoria.Object);
     }
 
@@ -221,5 +225,45 @@ public class TestNegocioService
         await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => _service.ObtenerNegocioAsync(1));
 
         _mockAuditoria.Verify(a => a.RegistrarErrorAsync("Obtener Negocio", excepcion), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task AnalisisIA_Categorias_EnviaLosDatosALaIA()
+    {
+        _mockCategoriaRepository.Setup(r => r.ListarCategoriasAsync())
+            .ReturnsAsync(new List<CategoriaResponse> { new() { Nombre_Categoria = "Bebidas" } });
+
+        var result = await _service.AnalisisIA("¿Cuántas categorías tengo?");
+
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual("respuesta de la IA", result.Data);
+        _mockAssistant.Verify(a => a.GenerateAsync(
+            It.Is<string>(p => p.Contains("Bebidas") && p.Contains("¿Cuántas categorías tengo?")),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task AnalisisIA_PreguntaFueraDelNegocio_NoLlamaALaIA()
+    {
+        var result = await _service.AnalisisIA("¿Qué clima hace hoy?");
+
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(Mensajes.MESSAGE_IA_FAILLED, result.Message);
+        _mockAssistant.Verify(a => a.GenerateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task AnalisisIA_ProveedorNoDisponible_DevuelveMensajeControlado_YRegistraError()
+    {
+        var excepcion = new HttpRequestException("Proveedor apagado");
+        _mockCategoriaRepository.Setup(r => r.ListarCategoriasAsync())
+            .ReturnsAsync(new List<CategoriaResponse> { new() { Nombre_Categoria = "Bebidas" } });
+        _mockAssistant.Setup(a => a.GenerateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(excepcion);
+
+        var result = await _service.AnalisisIA("¿Cuántas categorías tengo?");
+
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(Mensajes.MESSAGE_IA_NO_DISPONIBLE, result.Message);
+        _mockAuditoria.Verify(a => a.RegistrarErrorAsync("Análisis IA", excepcion), Times.Once);
     }
 }
