@@ -11,7 +11,7 @@ API REST para las operaciones del Sistema de Ventas, desarrollada con ASP.NET Co
 ## Requisitos
 
 - .NET 8 SDK y SQL Server.
-- Ollama, opcional, para las funciones de análisis con IA.
+- Una clave de la API de OpenAI, opcional, para las funciones de análisis con IA.
 
 ## Inicio rápido local
 
@@ -36,7 +36,15 @@ Desde la raíz del repositorio:
    dotnet run --project .\APIRestSistemaVentas\APIRestSistemaVentas.csproj --launch-profile http
    ```
 
-Swagger: <http://localhost:5299/swagger>. Para habilitar el asistente de IA, inicia Ollama y descarga el modelo configurado (`ollama pull phi3.5`).
+Swagger: <http://localhost:5299/swagger>.
+
+Para habilitar el asistente de IA, guarda tu clave de OpenAI en User Secrets (sin ella todo funciona menos el asistente):
+
+```powershell
+dotnet user-secrets set "OpenAI:ApiKey" "<tu-api-key>" --project .\APIRestSistemaVentas\APIRestSistemaVentas.csproj
+```
+
+El modelo predeterminado es `gpt-6-luna` y puede cambiarse con `OpenAI:Model`. En Docker, la clave se define con `OPENAI_API_KEY` en el archivo `.env`.
 
 ## Docker
 
