@@ -645,6 +645,34 @@
             "description": "Generated from cURL: curl -X 'DELETE' \\\r\n  'http://localhost:5299/api/Producto/8' \\\r\n  -H 'accept: text/plain' \\\r\n  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWJyYWhhbSBBbmRyZXMgRmFyZmFuIFNhbmNoZXoiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJoZXJtYW5vc2ZhcmZhbkBnbWFpbC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhZG9yIiwiY29kaWdvIjoiMDAwMDEiLCJwZXJtaXNvIjpbIi91c3VhcmlvIiwiL2NvbXByYSIsIi92ZW50YSIsIi9wcm9kdWN0byIsIi9jYXRlZ29yaWEiLCIvY2xpZW50ZSIsIi9wcm92ZWVkb3IiLCIvdHJhbnNwb3J0aXN0YSIsIi9vZmVydGEiLCIvc3VjdXJzYWwiLCIvbmVnb2Npby8xIiwiL2xvZyJdLCJleHAiOjE3NzI5MTIyNzMsImlzcyI6IlN1cGVybWVyY2Fkb0FQSSIsImF1ZCI6IlN1cGVybWVyY2Fkb0NsaWVudCJ9.FJwOrAwZQeoMvu8h2RB3ZR8i_wVHDqBrtspJfWBEDKk'"
           },
           "response": []
+        },
+        {
+          "name": "Lista-Paises",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE}}/api/Paises",
+              "host": [
+                "{{BASE}}"
+              ],
+              "path": [
+                "api",
+                "Paises"
+              ]
+            },
+            "description": "Listado de países para el campo País de origen del producto (datos de la API externa countries.dev). Devuelve 503 si la API externa no está disponible."
+          },
+          "response": []
         }
       ],
       "description": "Modulo Producto"
