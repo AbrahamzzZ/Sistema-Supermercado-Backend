@@ -34,7 +34,7 @@ builder.Services.AddRepositories();
 builder.Services.AddServices();
 builder.Services.AddValidators();
 builder.Services.AddSingleton<IToken, Token>();
-builder.Services.AddAssistantClient(builder.Configuration);
+builder.Services.AddExternalApiClients(builder.Configuration);
 
 // JWT Auth
 builder.Services.AddAuthentication(options =>

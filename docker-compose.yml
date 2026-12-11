@@ -7,7 +7,6 @@ services:
     ports:
       - "8081:8080"
     # Los valores salen del archivo .env (ver .env.example).
-    # Usan la misma clave que appsettings: "__" equivale a ":" (OpenAI__ApiKey = OpenAI:ApiKey).
     environment:
       - ASPNETCORE_URLS=http://0.0.0.0:8080
       - ASPNETCORE_ENVIRONMENT=Development
@@ -15,4 +14,7 @@ services:
       - Jwt__Key=${JWT_KEY:?Falta JWT_KEY en .env}
       # Proveedor externo de IA; sin clave todo funciona menos el asistente
       - OpenAI__ApiKey=${OPENAI_API_KEY:-}
+      # URLs públicas de las APIs externas
+      - ExternalApis__OpenAI__BaseUrl=${OPENAI_BASE_URL:-https://api.openai.com/v1/}
+      - ExternalApis__CountriesApi__BaseUrl=${COUNTRIES_API_BASE_URL:-https://countries.dev/}
     restart: unless-stopped
