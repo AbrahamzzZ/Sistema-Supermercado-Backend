@@ -17,6 +17,9 @@
         public const string MESSAGE_ONLY_LETTERS = "El campo solo puede contener letras y espacios.";
         public const string MESSAGE_ONLY_NUMBERS = "El campo solo puede contener números.";
         public const string MESSAGE_MIN_LENGTH = "El campo no cumple con la longitud mínima requerida.";
+        public const string MESSAGE_MAX_LENGTH = "El campo supera la longitud máxima permitida.";
+        public const string MESSAGE_PAIS = "El país de origen contiene caracteres no válidos.";
+        public const string MESSAGE_PAISES_NO_DISPONIBLE = "El servicio de países no está disponible en este momento.";
         public const string MESSAGE_PHONE = "El campo debe contener un número de teléfono válido de 10 dígitos.";
         public const string MESSAGE_CEDULA = "El campo debe contener una cédula válida de 10 dígitos.";
         public const string MESSAGE_EMAIL = "El campo debe contener un correo electrónico válido.";
