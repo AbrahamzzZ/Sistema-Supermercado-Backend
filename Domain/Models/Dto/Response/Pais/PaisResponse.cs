@@ -1,6 +1,6 @@
-﻿namespace Domain.Models.Dto
+namespace Domain.Models.Dto.Response.Pais
 {
-    public class PaisesDto
+    public class PaisResponse
     {
         public string? Nombre { get; set; }
         public string? Codigo { get; set; }

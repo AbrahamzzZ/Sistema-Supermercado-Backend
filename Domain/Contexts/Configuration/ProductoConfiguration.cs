@@ -26,7 +26,7 @@ namespace Domain.Contexts.Configuration
                 .HasMaxLength(30)
                 .HasColumnName("NOMBRE_PRODUCTO");
             builder.Property(e => e.Pais_Origen)
-                .HasMaxLength(30)
+                .HasMaxLength(70)
                 .IsUnicode(false)
                 .HasColumnName("PAIS_ORIGEN");
             builder.Property(e => e.Precio_Compra)
