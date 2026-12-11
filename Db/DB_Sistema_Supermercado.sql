@@ -849,7 +849,7 @@ CODIGO varchar(10),
 DESCRIPCION nvarchar(50),
 NOMBRE_PRODUCTO nvarchar(30),
 ID_CATEGORIA int references CATEGORIA (ID_CATEGORIA),
-PAIS_ORIGEN varchar(30),
+PAIS_ORIGEN varchar(70),
 STOCK int not null default 0,
 PRECIO_COMPRA decimal (10,2) default 0,
 PRECIO_VENTA decimal (10,2) default 0,
@@ -930,7 +930,7 @@ CREATE PROCEDURE PA_REGISTRAR_PRODUCTO(
 @Descripion nvarchar(50),
 @Nombre_Producto varchar(30),
 @Id_Categoria int,
-@Pais_Origen varchar(30),
+@Pais_Origen varchar(70),
 @Estado bit,
 @Usuario_Creacion int
 )
@@ -946,7 +946,7 @@ CREATE PROCEDURE PA_EDITAR_PRODUCTO(
 @Descripion nvarchar(50),
 @Nombre_Producto varchar(30),
 @Id_Categoria int,
-@Pais_Origen varchar(30),
+@Pais_Origen varchar(70),
 @Estado bit,
 @Usuario_Modificacion int
 )
