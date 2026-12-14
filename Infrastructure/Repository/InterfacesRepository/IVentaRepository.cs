@@ -6,6 +6,6 @@ namespace Infrastructure.Repository.InterfacesRepository
     {
         Task<VentaResponse?> ObtenerVentaAsync(string numeroDocumento);
         Task<List<DetalleVentaReponse>> ObtenerDetallesVentaAsync(int idCompra);
-        Task<VentaRegistradaResponse> RegistrarVentaAsync(Ventas ventaDto, int idUsuario);
+        Task<VentaRegistradaResponse> RegistrarVentaAsync(Ventas ventaDto, int idUsuario, decimal limiteConsumidorFinal);
     }
 }
