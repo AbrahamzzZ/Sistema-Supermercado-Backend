@@ -9,6 +9,7 @@
         public string? Cedula { get; set; }
         public string? Telefono { get; set; }
         public string? Correo_Electronico { get; set; }
+        public string? Direccion { get; set; }
         public DateTime? Fecha_Creacion { get; set; }
     }
 }
