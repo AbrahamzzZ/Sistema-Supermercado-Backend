@@ -17,6 +17,7 @@
         public string? Nombres_Cliente { get; set; }
         public string? Apellidos_Cliente { get; set; }
         public string? Cedula_Cliente { get; set; }
+        public string? Direccion_Cliente { get; set; }
         public decimal Monto_Pago { get; set; }
         public decimal Monto_Cambio { get; set; }
         public decimal Monto_Total { get; set; }

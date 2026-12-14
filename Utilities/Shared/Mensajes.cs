@@ -30,5 +30,8 @@
         public const string MESSAGE_CODE_EXITS = "El código ya existe.";
         public const string MESSAGE_PHONE_EXITS = "El télefono ya existe.";
         public const string MESSAGE_CEDULA_EXITS = "La cédula ya existe.";
+        public const string MESSAGE_CONSUMIDOR_FINAL_PROTEGIDO = "El cliente Consumidor final no se puede editar ni eliminar.";
+        public const string MESSAGE_CONSUMIDOR_FINAL_NO_CONFIGURADO = "No está registrado el cliente Consumidor final.";
+        public const string MESSAGE_MAX_LENGTH_DIRECCION = "La dirección no puede superar los 100 caracteres.";
     }
 }

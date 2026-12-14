@@ -28,6 +28,9 @@ namespace Domain.Contexts.Configuration
             builder.Property(e => e.Correo_Electronico)
                 .HasMaxLength(50)
                 .HasColumnName("CORREO_ELECTRONICO");
+            builder.Property(e => e.Direccion)
+                .HasMaxLength(100)
+                .HasColumnName("DIRECCION");
             builder.Property(e => e.Usuario_Creacion).HasColumnName("USUARIO_CREACION");
             builder.Property(e => e.Fecha_Creacion)
                 .HasDefaultValueSql("(getdate())")

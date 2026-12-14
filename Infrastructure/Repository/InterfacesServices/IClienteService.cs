@@ -12,5 +12,6 @@ namespace Infrastructure.Repository.InterfacesServices
         Task<ApiResponse<object>> RegistrarClienteAsync(Cliente cliente);
         Task<ApiResponse<object>> EditarClienteAsync(Cliente cliente);
         Task<ApiResponse<int>> EliminarClienteAsync(int id);
+        Task<ApiResponse<ClienteResponse>> ObtenerConsumidorFinalAsync();
     }
 }

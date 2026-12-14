@@ -48,6 +48,21 @@ namespace APIRestSistemaVentas.Controllers
             return Ok(result);
         }
 
+        // GET: api/cliente/consumidor-final
+        [HttpGet("consumidor-final")]
+        [SwaggerOperation(
+            Summary = "Obtener el cliente Consumidor final",
+            Description = "Obtiene el cliente fijo que se usa por defecto en las ventas sin datos del comprador."
+        )]
+        [SwaggerResponse(200, "Cliente encontrado")]
+        [SwaggerResponse(404, "El cliente Consumidor final no está registrado")]
+        [SwaggerResponse(401, "No autorizado")]
+        public async Task<ActionResult<ApiResponse<Cliente>>> ObtenerConsumidorFinal()
+        {
+            var response = await _clienteService.ObtenerConsumidorFinalAsync();
+            return response.IsSuccess ? Ok(response) : NotFound(response);
+        }
+
         // GET: api/cliente/5
         [HttpGet("{id}")]
         [SwaggerOperation(
@@ -64,7 +79,9 @@ namespace APIRestSistemaVentas.Controllers
         }
 
         // POST: api/cliente
-        [Authorize(Roles = Roles.Administrador)]
+        // El Empleado también registra: el cajero da de alta al cliente que pide factura con sus datos.
+        // Editar y eliminar siguen siendo solo del Administrador.
+        [Authorize(Roles = Roles.Administrador + "," + Roles.Empleado)]
         [HttpPost]
         [SwaggerOperation(
             Summary = "Registrar cliente",

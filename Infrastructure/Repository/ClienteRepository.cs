@@ -51,9 +51,10 @@ namespace Infrastructure.Repository
                         Nombres = reader.GetString(2),
                         Apellidos = reader.GetString(3),
                         Cedula = reader.GetString(4),
-                        Telefono = reader.GetString(5),
-                        Correo_Electronico = reader.GetString(6),
-                        Fecha_Creacion = reader.GetDateTime(7)
+                        Telefono = reader.IsDBNull(5) ? null : reader.GetString(5),
+                        Correo_Electronico = reader.IsDBNull(6) ? null : reader.GetString(6),
+                        Fecha_Creacion = reader.GetDateTime(7),
+                        Direccion = reader.IsDBNull(8) ? null : reader.GetString(8)
                     });
                 }
 
@@ -80,29 +81,36 @@ namespace Infrastructure.Repository
 
         public async Task<int> RegistrarClienteAsync(Cliente cliente, int usuarioCreacion)
         {
-            return await _context.Database.ExecuteSqlRawAsync(
-                "EXEC PA_REGISTRAR_CLIENTE @Codigo, @Nombres, @Apellidos, @Cedula, @Telefono, @Correo_Electronico, @Usuario_Creacion",
+            var idParam = new SqlParameter("@Id_Cliente", SqlDbType.Int) { Direction = ParameterDirection.Output };
+
+            await _context.Database.ExecuteSqlRawAsync(
+                "EXEC PA_REGISTRAR_CLIENTE @Codigo, @Nombres, @Apellidos, @Cedula, @Telefono, @Correo_Electronico, @Usuario_Creacion, @Direccion, @Id_Cliente OUT",
                 new SqlParameter("@Codigo", cliente.Codigo ?? (object)DBNull.Value),
                 new SqlParameter("@Nombres", cliente.Nombres ?? (object)DBNull.Value),
                 new SqlParameter("@Apellidos", cliente.Apellidos ?? (object)DBNull.Value),
                 new SqlParameter("@Cedula", cliente.Cedula ?? (object)DBNull.Value),
                 new SqlParameter("@Telefono", cliente.Telefono ?? (object)DBNull.Value),
                 new SqlParameter("@Correo_Electronico", cliente.Correo_Electronico ?? (object)DBNull.Value),
-                new SqlParameter("@Usuario_Creacion", usuarioCreacion)
+                new SqlParameter("@Usuario_Creacion", usuarioCreacion),
+                new SqlParameter("@Direccion", cliente.Direccion ?? (object)DBNull.Value),
+                idParam
             );
+
+            return idParam.Value is int id ? id : 0;
         }
 
         public async Task<int> EditarClienteAsync(Cliente cliente, int usuarioModificacion)
         {
             return await _context.Database.ExecuteSqlRawAsync(
-                "EXEC PA_EDITAR_CLIENTE @Id_Cliente, @Nombres, @Apellidos, @Cedula, @Telefono, @Correo_Electronico, @Usuario_Modificacion",
+                "EXEC PA_EDITAR_CLIENTE @Id_Cliente, @Nombres, @Apellidos, @Cedula, @Telefono, @Correo_Electronico, @Usuario_Modificacion, @Direccion",
                 new SqlParameter("@Id_Cliente", cliente.Id_Cliente),
                 new SqlParameter("@Nombres", cliente.Nombres ?? (object)DBNull.Value),
                 new SqlParameter("@Apellidos", cliente.Apellidos ?? (object)DBNull.Value),
                 new SqlParameter("@Cedula", cliente.Cedula ?? (object)DBNull.Value),
                 new SqlParameter("@Telefono", cliente.Telefono ?? (object)DBNull.Value),
                 new SqlParameter("@Correo_Electronico", cliente.Correo_Electronico ?? (object)DBNull.Value),
-                new SqlParameter("@Usuario_Modificacion", usuarioModificacion)
+                new SqlParameter("@Usuario_Modificacion", usuarioModificacion),
+                new SqlParameter("@Direccion", cliente.Direccion ?? (object)DBNull.Value)
             );
         }
 

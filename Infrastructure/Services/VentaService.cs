@@ -3,23 +3,29 @@ using FluentValidation;
 using Infrastructure.Repository.InterfacesBusiness;
 using Infrastructure.Repository.InterfacesRepository;
 using Infrastructure.Repository.InterfacesServices;
+using Microsoft.Extensions.Configuration;
 using Utilities.Shared;
 
 namespace Infrastructure.Services
 {
     public class VentaService : IVentaService
     {
+        // Límite del SRI para facturar a Consumidor final en el Régimen General (USD 200 en RIMPE Negocio Popular)
+        private const decimal LimiteConsumidorFinalPorDefecto = 50m;
+
         private readonly IVentaRepository _ventaRepository;
         private readonly IValidator<Ventas> _validator;
         private readonly IAuditoriaService _auditoriaService;
         private readonly ICurrentUser _currentUser;
+        private readonly decimal _limiteConsumidorFinal;
 
-        public VentaService(IVentaRepository ventaRepository, IValidator<Ventas> validator, IAuditoriaService auditoriaService, ICurrentUser currentUser)
+        public VentaService(IVentaRepository ventaRepository, IValidator<Ventas> validator, IAuditoriaService auditoriaService, ICurrentUser currentUser, IConfiguration configuration)
         {
             _ventaRepository = ventaRepository;
             _validator = validator;
             _auditoriaService = auditoriaService;
             _currentUser = currentUser;
+            _limiteConsumidorFinal = configuration.GetValue<decimal?>("Facturacion:LimiteConsumidorFinal") ?? LimiteConsumidorFinalPorDefecto;
         }
 
         public async Task<ApiResponse<VentaResponse>> ObtenerVentaAsync(string numeroDocumento)
@@ -99,7 +105,7 @@ namespace Infrastructure.Services
                     return new ApiResponse<VentaRegistradaResponse>{ IsSuccess = false, Message = "No se pudo identificar al usuario que registra la venta." };
                 }
 
-                var venta = await _ventaRepository.RegistrarVentaAsync(ventaDto, idUsuario);
+                var venta = await _ventaRepository.RegistrarVentaAsync(ventaDto, idUsuario, _limiteConsumidorFinal);
 
                 await _auditoriaService.RegistrarExitoAsync("Registrar Venta", $"Venta {venta.Numero_Documento} registrada. Total: {venta.Monto_Total:0.00}, descuento: {venta.Descuento:0.00}");
 
