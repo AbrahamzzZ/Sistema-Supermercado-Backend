@@ -18,6 +18,8 @@ public partial class Cliente
 
     public string? Correo_Electronico { get; set; }
 
+    public string? Direccion { get; set; }
+
     public int? Usuario_Creacion { get; set; }
 
     public DateTime? Fecha_Creacion { get; set; }
