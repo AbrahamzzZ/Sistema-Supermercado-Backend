@@ -1887,6 +1887,49 @@
           "response": []
         },
         {
+          "name": "Obtener-Consumidor-Final",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const respuesta = pm.response.json();",
+                  "if (respuesta.isSuccess && respuesta.data) {",
+                  "    pm.collectionVariables.set('ID_CONSUMIDOR_FINAL', respuesta.data.id_Cliente);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE}}/api/Cliente/consumidor-final",
+              "host": [
+                "{{BASE}}"
+              ],
+              "path": [
+                "api",
+                "Cliente",
+                "consumidor-final"
+              ]
+            },
+            "description": "Devuelve el cliente fijo CONSUMIDOR FINAL (cédula 9999999999), que la venta usa por defecto cuando el comprador no da sus datos. Disponible para Administrador y Empleado.\r\n\r\nGuarda su id en la variable de colección ID_CONSUMIDOR_FINAL, que usa Registrar-Venta-Consumidor-Final. Responde 404 si no se ejecutó la migración Db/Migraciones/2026-12-14_ConsumidorFinal_DireccionCliente.sql."
+          },
+          "response": []
+        },
+        {
           "name": "Listar-Cliente-Paginacion",
           "request": {
             "method": "GET",
@@ -1945,7 +1988,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"id_Cliente\": 0,\r\n  \"codigo\": \"0239\",\r\n  \"nombres\": \"María Fernanda\",\r\n  \"apellidos\": \"Gómez Ruiz\",\r\n  \"cedula\": \"0922345678\",\r\n  \"telefono\": \"0987654321\",\r\n  \"correo_Electronico\": \"maria.gomez@gmail.com\",\r\n  \"fecha_Registro\": \"2026-03-07T16:52:40.246Z\"\r\n}",
+              "raw": "{\r\n  \"id_Cliente\": 0,\r\n  \"codigo\": \"0239\",\r\n  \"nombres\": \"María Fernanda\",\r\n  \"apellidos\": \"Gómez Ruiz\",\r\n  \"cedula\": \"0922345678\",\r\n  \"telefono\": \"0987654321\",\r\n  \"correo_Electronico\": \"maria.gomez@gmail.com\",\r\n  \"direccion\": \"Av. 9 de Octubre 123, Guayaquil\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1962,7 +2005,48 @@
                 "Cliente"
               ]
             },
-            "description": "Generated from cURL: curl -X 'POST' \\\r\n  'http://localhost:5299/api/Cliente' \\\r\n  -H 'accept: text/plain' \\\r\n  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWJyYWhhbSBBbmRyZXMgRmFyZmFuIFNhbmNoZXoiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJoZXJtYW5vc2ZhcmZhbkBnbWFpbC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhZG9yIiwiY29kaWdvIjoiMDAwMDEiLCJwZXJtaXNvIjpbIi91c3VhcmlvIiwiL2NvbXByYSIsIi92ZW50YSIsIi9wcm9kdWN0byIsIi9jYXRlZ29yaWEiLCIvY2xpZW50ZSIsIi9wcm92ZWVkb3IiLCIvdHJhbnNwb3J0aXN0YSIsIi9vZmVydGEiLCIvc3VjdXJzYWwiLCIvbmVnb2Npby8xIiwiL2xvZyJdLCJleHAiOjE3NzI5MDM1OTEsImlzcyI6IlN1cGVybWVyY2Fkb0FQSSIsImF1ZCI6IlN1cGVybWVyY2Fkb0NsaWVudCJ9.lwQ_bkOCAfyXtAUFa6Zn3zNn0TS3d50pSDTzpUDthhU' \\\r\n  -H 'Content-Type: application/json' \\\r\n  -d '{\r\n  \"id_Cliente\": 0,\r\n  \"codigo\": \"0239\",\r\n  \"nombres\": \"María Fernanda\",\r\n  \"apellidos\": \"Gómez Ruiz\",\r\n  \"cedula\": \"0922345678\",\r\n  \"telefono\": \"0987654321\",\r\n  \"correo_Electronico\": \"maria.gomez@gmail.com\",\r\n  \"fecha_Registro\": \"2026-03-07T16:52:40.246Z\"\r\n}'"
+            "description": "Registra un cliente. Disponible para Administrador y Empleado (el cajero registra al cliente que pide factura con sus datos).\r\n\r\nObligatorios: codigo, nombres, apellidos y cedula. Opcionales: telefono, correo_Electronico y direccion; si se envían, se valida su formato.\r\n\r\nLa respuesta trae en data el cliente creado, con su id_Cliente."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar-Cliente-Datos-Minimos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"id_Cliente\": 0,\r\n  \"codigo\": \"0240\",\r\n  \"nombres\": \"Carlos\",\r\n  \"apellidos\": \"Mendoza\",\r\n  \"cedula\": \"0912345670\",\r\n  \"telefono\": null,\r\n  \"correo_Electronico\": null,\r\n  \"direccion\": null\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE}}/api/Cliente",
+              "host": [
+                "{{BASE}}"
+              ],
+              "path": [
+                "api",
+                "Cliente"
+              ]
+            },
+            "description": "Registro con solo los datos obligatorios, como en el registro rápido desde la venta. Los opcionales vacíos se guardan como NULL."
           },
           "response": []
         },
@@ -1986,7 +2070,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"id_Cliente\": 3,\r\n  \"codigo\": \"0239\",\r\n  \"nombres\": \"María Fernanda\",\r\n  \"apellidos\": \"Gómez Ruiz\",\r\n  \"cedula\": \"0922345678\",\r\n  \"telefono\": \"0907654391\",\r\n  \"correo_Electronico\": \"maria.gomez@gmail.com\",\r\n  \"fecha_Registro\": \"2026-03-07T16:52:40.246Z\"\r\n}",
+              "raw": "{\r\n  \"id_Cliente\": 3,\r\n  \"codigo\": \"0239\",\r\n  \"nombres\": \"María Fernanda\",\r\n  \"apellidos\": \"Gómez Ruiz\",\r\n  \"cedula\": \"0922345678\",\r\n  \"telefono\": \"0907654391\",\r\n  \"correo_Electronico\": \"maria.gomez@gmail.com\",\r\n  \"direccion\": \"Av. 9 de Octubre 123, Guayaquil\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2004,7 +2088,7 @@
                 "3"
               ]
             },
-            "description": "Generated from cURL: curl -X 'PUT' \\\r\n  'http://localhost:5299/api/Cliente/3' \\\r\n  -H 'accept: text/plain' \\\r\n  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWJyYWhhbSBBbmRyZXMgRmFyZmFuIFNhbmNoZXoiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJoZXJtYW5vc2ZhcmZhbkBnbWFpbC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhZG9yIiwiY29kaWdvIjoiMDAwMDEiLCJwZXJtaXNvIjpbIi91c3VhcmlvIiwiL2NvbXByYSIsIi92ZW50YSIsIi9wcm9kdWN0byIsIi9jYXRlZ29yaWEiLCIvY2xpZW50ZSIsIi9wcm92ZWVkb3IiLCIvdHJhbnNwb3J0aXN0YSIsIi9vZmVydGEiLCIvc3VjdXJzYWwiLCIvbmVnb2Npby8xIiwiL2xvZyJdLCJleHAiOjE3NzI5MDM1OTEsImlzcyI6IlN1cGVybWVyY2Fkb0FQSSIsImF1ZCI6IlN1cGVybWVyY2Fkb0NsaWVudCJ9.lwQ_bkOCAfyXtAUFa6Zn3zNn0TS3d50pSDTzpUDthhU' \\\r\n  -H 'Content-Type: application/json' \\\r\n  -d '{\r\n  \"id_Cliente\": 3,\r\n  \"codigo\": \"0239\",\r\n  \"nombres\": \"María Fernanda\",\r\n  \"apellidos\": \"Gómez Ruiz\",\r\n  \"cedula\": \"0922345678\",\r\n  \"telefono\": \"0907654391\",\r\n  \"correo_Electronico\": \"maria.gomez@gmail.com\",\r\n  \"fecha_Registro\": \"2026-03-07T16:52:40.246Z\"\r\n}'"
+            "description": "Edita un cliente. Solo Administrador. El cliente CONSUMIDOR FINAL no se puede editar (responde 400)."
           },
           "response": []
         },
@@ -2033,7 +2117,7 @@
                 "3"
               ]
             },
-            "description": "Generated from cURL: curl -X 'DELETE' \\\r\n  'http://localhost:5299/api/Cliente/3' \\\r\n  -H 'accept: text/plain' \\\r\n  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWJyYWhhbSBBbmRyZXMgRmFyZmFuIFNhbmNoZXoiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJoZXJtYW5vc2ZhcmZhbkBnbWFpbC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhZG9yIiwiY29kaWdvIjoiMDAwMDEiLCJwZXJtaXNvIjpbIi91c3VhcmlvIiwiL2NvbXByYSIsIi92ZW50YSIsIi9wcm9kdWN0byIsIi9jYXRlZ29yaWEiLCIvY2xpZW50ZSIsIi9wcm92ZWVkb3IiLCIvdHJhbnNwb3J0aXN0YSIsIi9vZmVydGEiLCIvc3VjdXJzYWwiLCIvbmVnb2Npby8xIiwiL2xvZyJdLCJleHAiOjE3NzI5MDM1OTEsImlzcyI6IlN1cGVybWVyY2Fkb0FQSSIsImF1ZCI6IlN1cGVybWVyY2Fkb0NsaWVudCJ9.lwQ_bkOCAfyXtAUFa6Zn3zNn0TS3d50pSDTzpUDthhU'"
+            "description": "Elimina un cliente. Solo Administrador. No se puede eliminar al cliente CONSUMIDOR FINAL ni a un cliente con ventas."
           },
           "response": []
         }
@@ -2275,6 +2359,47 @@
               ]
             },
             "description": "Generated from cURL: curl -X 'POST' \\\r\n  'http://localhost:5299/api/Venta' \\\r\n  -H 'accept: */*' \\\r\n  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQWJyYWhhbSBBbmRyZXMgRmFyZmFuIFNhbmNoZXoiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJoZXJtYW5vc2ZhcmZhbkBnbWFpbC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhZG9yIiwiY29kaWdvIjoiMDAwMDEiLCJwZXJtaXNvIjpbIi91c3VhcmlvIiwiL2NvbXByYSIsIi92ZW50YSIsIi9wcm9kdWN0byIsIi9jYXRlZ29yaWEiLCIvY2xpZW50ZSIsIi9wcm92ZWVkb3IiLCIvdHJhbnNwb3J0aXN0YSIsIi9vZmVydGEiLCIvc3VjdXJzYWwiLCIvbmVnb2Npby8xIiwiL2xvZyJdLCJleHAiOjE3NzI5ODA5ODMsImlzcyI6IlN1cGVybWVyY2Fkb0FQSSIsImF1ZCI6IlN1cGVybWVyY2Fkb0NsaWVudCJ9.p03PtBrUe31AExj7RkViNVCJyRmHLBa1qJyubKDmerQ' \\\r\n  -H 'Content-Type: application/json' \\\r\n  -d '{\r\n  \"id_Usuario\": 1,\r\n  \"id_Sucursal\": 2,\r\n  \"id_Cliente\": 2,\r\n  \"tipo_Documento\": \"Boleta\",\r\n  \"numero_Documento\": \"00005\",\r\n  \"monto_Pago\": 20,\r\n  \"monto_Cambio\": 3.58,\r\n  \"monto_Total\": 17,\r\n  \"descuento\": 16.42,\r\n  \"detalles\": [\r\n    {\r\n      \"id_Producto\": 7,\r\n      \"precio_Venta\": 2,\r\n      \"cantidad\": 4,\r\n      \"descuento\": 0,\r\n      \"subTotal\": 8\r\n    },\r\n    {\r\n      \"id_Producto\": 6,\r\n      \"precio_Venta\": 3.5,\r\n      \"cantidad\": 2,\r\n      \"descuento\": 12,\r\n      \"subTotal\": 6.42\r\n    },\r\n    {\r\n      \"id_Producto\": 1,\r\n      \"precio_Venta\": 1,\r\n      \"cantidad\": 2,\r\n      \"descuento\": 0,\r\n      \"subTotal\": 2\r\n    }\r\n  ]\r\n}'"
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar-Venta-Consumidor-Final",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"id_Sucursal\": 2,\r\n  \"id_Cliente\": {{ID_CONSUMIDOR_FINAL}},\r\n  \"tipo_Documento\": \"Boleta\",\r\n  \"monto_Pago\": 20,\r\n  \"detalles\": [\r\n    {\r\n      \"id_Producto\": 7,\r\n      \"cantidad\": 2\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE}}/api/Venta",
+              "host": [
+                "{{BASE}}"
+              ],
+              "path": [
+                "api",
+                "Venta"
+              ]
+            },
+            "description": "Venta sin datos del comprador. Ejecutar antes Obtener-Consumidor-Final para llenar ID_CONSUMIDOR_FINAL.\r\n\r\nSi el total supera Facturacion:LimiteConsumidorFinal (USD 50 por defecto, límite del SRI para el Régimen General), la API responde 400: «Las ventas a Consumidor final no pueden superar $50.00 (...). Seleccione o registre al cliente con sus datos.»"
           },
           "response": []
         }
