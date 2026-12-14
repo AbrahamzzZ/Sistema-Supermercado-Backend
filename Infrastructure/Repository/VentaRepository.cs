@@ -35,7 +35,7 @@ namespace Infrastructure.Repository
                 .ToListAsync();
         }
 
-        public async Task<VentaRegistradaResponse> RegistrarVentaAsync(Ventas ventaDto, int idUsuario)
+        public async Task<VentaRegistradaResponse> RegistrarVentaAsync(Ventas ventaDto, int idUsuario, decimal limiteConsumidorFinal)
         {
             var tablaDetalle = new DataTable();
             tablaDetalle.Columns.Add("Id_Producto", typeof(int));
@@ -66,14 +66,16 @@ namespace Infrastructure.Repository
                 numeroParam,
                 totalParam,
                 descuentoParam,
-                cambioParam
+                cambioParam,
+                // El procedimiento rechaza la venta a Consumidor final si el total supera este monto
+                new SqlParameter("@LIMITE_CONSUMIDOR_FINAL", SqlDbType.Decimal) { Precision = 10, Scale = 2, Value = limiteConsumidorFinal }
             };
 
             try
             {
                 await _context.Database.ExecuteSqlRawAsync(
                     "EXEC PA_REGISTRAR_VENTA @ID_USUARIO, @ID_SUCURSAL, @ID_CLIENTE, @TIPO_DOCUMENTO, @MONTO_PAGO, @DETALLE_VENTA, " +
-                    "@NUMERO_DOCUMENTO OUT, @MONTO_TOTAL OUT, @DESCUENTO OUT, @MONTO_CAMBIO OUT", parametros);
+                    "@NUMERO_DOCUMENTO OUT, @MONTO_TOTAL OUT, @DESCUENTO OUT, @MONTO_CAMBIO OUT, @LIMITE_CONSUMIDOR_FINAL", parametros);
             }
             catch (SqlException ex) when (ex.Number >= 50001 && ex.Number <= 50099)
             {
