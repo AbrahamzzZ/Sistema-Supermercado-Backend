@@ -34,7 +34,6 @@ public class TestSeguridadApi
     [DataRow(typeof(LogController), nameof(LogController.ListarLogsPaginacion))]
     [DataRow(typeof(LogController), nameof(LogController.ObtenerLog))]
     [DataRow(typeof(NegocioController), nameof(NegocioController.EditarNegocio))]
-    [DataRow(typeof(ClienteController), nameof(ClienteController.RegistrarCliente))]
     [DataRow(typeof(ClienteController), nameof(ClienteController.EditarCliente))]
     [DataRow(typeof(ClienteController), nameof(ClienteController.EliminarCliente))]
     [DataRow(typeof(ProveedorController), nameof(ProveedorController.RegistrarProveedor))]
@@ -57,6 +56,9 @@ public class TestSeguridadApi
     [DataRow(typeof(CompraController), nameof(CompraController.RegistrarCompra))]
     [DataRow(typeof(ProductoController), nameof(ProductoController.RegistrarProducto))]
     [DataRow(typeof(ClienteController), nameof(ClienteController.ListarClientes))]
+    // El cajero registra al cliente que pide factura con sus datos, y la venta parte de Consumidor final
+    [DataRow(typeof(ClienteController), nameof(ClienteController.RegistrarCliente))]
+    [DataRow(typeof(ClienteController), nameof(ClienteController.ObtenerConsumidorFinal))]
     [DataRow(typeof(SucursalController), nameof(SucursalController.ListarSucursales))]
     [DataRow(typeof(ProveedorController), nameof(ProveedorController.ListarProveedores))]
     [DataRow(typeof(TransportistaController), nameof(TransportistaController.ListarTransportistas))]

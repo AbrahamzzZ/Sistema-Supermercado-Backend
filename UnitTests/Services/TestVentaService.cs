@@ -5,6 +5,7 @@ using Infrastructure.Repository.InterfacesBusiness;
 using Infrastructure.Repository.InterfacesRepository;
 using Infrastructure.Repository.InterfacesServices;
 using Infrastructure.Services;
+using Microsoft.Extensions.Configuration;
 using Moq;
 using Utilities.Shared;
 
@@ -27,11 +28,28 @@ public class TestVentaService
         _mockAuditoria = new Mock<IAuditoriaService>();
         _mockCurrentUser = new Mock<ICurrentUser>();
         _mockCurrentUser.Setup(u => u.GetUserId()).Returns(7);
-        _service = new VentaService(
-            _mockRepository.Object,
-            _mockValidator.Object,
-            _mockAuditoria.Object,
-            _mockCurrentUser.Object);
+        // Sin configuración: usa el límite por defecto de USD 50
+        _service = CrearServicio(new Dictionary<string, string?>());
+    }
+
+    private VentaService CrearServicio(Dictionary<string, string?> configuracion) => new(
+        _mockRepository.Object,
+        _mockValidator.Object,
+        _mockAuditoria.Object,
+        _mockCurrentUser.Object,
+        new ConfigurationBuilder().AddInMemoryCollection(configuracion).Build());
+
+    [TestMethod]
+    public async Task RegistrarVentaAsync_DebeEnviarElLimiteDeConsumidorFinalConfigurado()
+    {
+        var servicio = CrearServicio(new Dictionary<string, string?> { ["Facturacion:LimiteConsumidorFinal"] = "200" });
+        var venta = VentaValida();
+        _mockValidator.Setup(v => v.ValidateAsync(It.IsAny<Ventas>(), default)).ReturnsAsync(new ValidationResult());
+        _mockRepository.Setup(r => r.RegistrarVentaAsync(It.IsAny<Ventas>(), It.IsAny<int>(), It.IsAny<decimal>())).ReturnsAsync(new VentaRegistradaResponse());
+
+        await servicio.RegistrarVentaAsync(venta);
+
+        _mockRepository.Verify(r => r.RegistrarVentaAsync(venta, 7, 200m), Times.Once);
     }
 
     private static Ventas VentaValida() => new()
@@ -102,7 +120,7 @@ public class TestVentaService
         var venta = VentaValida();
         var calculada = new VentaRegistradaResponse { Numero_Documento = "00001", Monto_Total = 36, Descuento = 4, Monto_Pago = 150, Monto_Cambio = 114 };
         _mockValidator.Setup(v => v.ValidateAsync(It.IsAny<Ventas>(), default)).ReturnsAsync(new ValidationResult());
-        _mockRepository.Setup(r => r.RegistrarVentaAsync(venta, 7)).ReturnsAsync(calculada);
+        _mockRepository.Setup(r => r.RegistrarVentaAsync(venta, 7, 50m)).ReturnsAsync(calculada);
         var result = await _service.RegistrarVentaAsync(venta);
 
         Assert.IsTrue(result.IsSuccess);
@@ -115,11 +133,11 @@ public class TestVentaService
     {
         var venta = VentaValida();
         _mockValidator.Setup(v => v.ValidateAsync(It.IsAny<Ventas>(), default)).ReturnsAsync(new ValidationResult());
-        _mockRepository.Setup(r => r.RegistrarVentaAsync(It.IsAny<Ventas>(), It.IsAny<int>())).ReturnsAsync(new VentaRegistradaResponse());
+        _mockRepository.Setup(r => r.RegistrarVentaAsync(It.IsAny<Ventas>(), It.IsAny<int>(), It.IsAny<decimal>())).ReturnsAsync(new VentaRegistradaResponse());
 
         await _service.RegistrarVentaAsync(venta);
 
-        _mockRepository.Verify(r => r.RegistrarVentaAsync(venta, 7), Times.Once);
+        _mockRepository.Verify(r => r.RegistrarVentaAsync(venta, 7, 50m), Times.Once);
     }
 
     [TestMethod]
@@ -131,7 +149,7 @@ public class TestVentaService
         var result = await _service.RegistrarVentaAsync(VentaValida());
 
         Assert.IsFalse(result.IsSuccess);
-        _mockRepository.Verify(r => r.RegistrarVentaAsync(It.IsAny<Ventas>(), It.IsAny<int>()), Times.Never);
+        _mockRepository.Verify(r => r.RegistrarVentaAsync(It.IsAny<Ventas>(), It.IsAny<int>(), It.IsAny<decimal>()), Times.Never);
     }
 
     [TestMethod]
@@ -139,7 +157,7 @@ public class TestVentaService
     {
         const string mensaje = "Stock insuficiente: Leche (disponible 1, solicitado 3)";
         _mockValidator.Setup(v => v.ValidateAsync(It.IsAny<Ventas>(), default)).ReturnsAsync(new ValidationResult());
-        _mockRepository.Setup(r => r.RegistrarVentaAsync(It.IsAny<Ventas>(), 7)).ThrowsAsync(new ReglaNegocioException(mensaje));
+        _mockRepository.Setup(r => r.RegistrarVentaAsync(It.IsAny<Ventas>(), 7, It.IsAny<decimal>())).ThrowsAsync(new ReglaNegocioException(mensaje));
 
         var result = await _service.RegistrarVentaAsync(VentaValida());
 
