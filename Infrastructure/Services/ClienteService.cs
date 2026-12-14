@@ -102,7 +102,9 @@ namespace Infrastructure.Services
         {
             if (cliente == null)
                 return new ApiResponse<object>{ IsSuccess = false, Message = Mensajes.MESSAGE_NULL};
-            
+
+            Normalizar(cliente);
+
             var validationResult = await _validator.ValidateAsync(cliente);
 
             if (!validationResult.IsValid)
@@ -115,14 +117,19 @@ namespace Infrastructure.Services
             if (clientes.Any(c => c.Cedula == cliente.Cedula))
                 return new ApiResponse<object> { IsSuccess = false, Message = Mensajes.MESSAGE_CEDULA_EXITS };
 
-            if (clientes.Any(c => c.Telefono == cliente.Telefono))
+            // El teléfono es opcional: solo se compara cuando viene
+            if (cliente.Telefono != null && clientes.Any(c => c.Telefono == cliente.Telefono))
                 return new ApiResponse<object> { IsSuccess = false, Message = Mensajes.MESSAGE_PHONE_EXITS };
 
             var idUsuario = _currentUserService.GetUserId();
 
-            var result = await _clienteRepository.RegistrarClienteAsync(cliente, idUsuario);
-            if (result > 0)
-                return new ApiResponse<object> { IsSuccess = true, Message = Mensajes.MESSAGE_REGISTER };
+            var idCliente = await _clienteRepository.RegistrarClienteAsync(cliente, idUsuario);
+            if (idCliente > 0)
+            {
+                // Se devuelve el cliente creado para que la venta pueda seleccionarlo directamente
+                var registrado = await _clienteRepository.ObtenerClienteAsync(idCliente);
+                return new ApiResponse<object> { IsSuccess = true, Message = Mensajes.MESSAGE_REGISTER, Data = registrado };
+            }
 
             return new ApiResponse<object> { IsSuccess = false, Message = Mensajes.MESSAGE_REGISTER_FAILLED };
         }
@@ -137,6 +144,8 @@ namespace Infrastructure.Services
 
                     return new ApiResponse<object>{ IsSuccess = false, Message = Mensajes.MESSAGE_NULL };
                 }
+
+                Normalizar(cliente);
 
                 var validationResult = await _validator.ValidateAsync(cliente);
                 if (!validationResult.IsValid)
@@ -155,6 +164,13 @@ namespace Infrastructure.Services
                     return new ApiResponse<object>{ IsSuccess = false, Message = Mensajes.MESSAGE_QUERY_NOT_FOUND };
                 }
 
+                if (ConsumidorFinal.Es(clienteExistente.Cedula))
+                {
+                    await _auditoriaService.RegistrarFalloAsync("Editar Cliente", "Intento de editar al cliente Consumidor final");
+
+                    return new ApiResponse<object>{ IsSuccess = false, Message = Mensajes.MESSAGE_CONSUMIDOR_FINAL_PROTEGIDO };
+                }
+
                 var clientes = await _clienteRepository.ListarClientesAsync();
                 if (clientes.Any(c => c.Cedula == cliente.Cedula && c.Id_Cliente != cliente.Id_Cliente))
                 {
@@ -162,7 +178,7 @@ namespace Infrastructure.Services
 
                     return new ApiResponse<object>{ IsSuccess = false, Message = Mensajes.MESSAGE_CEDULA_EXITS };
                 }
-                else if (clientes.Any(c => c.Telefono == cliente.Telefono && c.Id_Cliente != cliente.Id_Cliente))
+                else if (cliente.Telefono != null && clientes.Any(c => c.Telefono == cliente.Telefono && c.Id_Cliente != cliente.Id_Cliente))
                 {
                     await _auditoriaService.RegistrarFalloAsync("Editar Cliente", $"Teléfono {cliente.Telefono} ya existe en otro cliente");
 
@@ -202,6 +218,13 @@ namespace Infrastructure.Services
                     return new ApiResponse<int>{ IsSuccess = false, Message = Mensajes.MESSAGE_QUERY_NOT_FOUND };
                 }
 
+                if (ConsumidorFinal.Es(existe.Cedula))
+                {
+                    await _auditoriaService.RegistrarFalloAsync("Eliminar Cliente", "Intento de eliminar al cliente Consumidor final");
+
+                    return new ApiResponse<int>{ IsSuccess = false, Message = Mensajes.MESSAGE_CONSUMIDOR_FINAL_PROTEGIDO };
+                }
+
                 var result = await _clienteRepository.EliminarClienteAsync(id);
 
                 if (result > 0)
@@ -227,5 +250,43 @@ namespace Infrastructure.Services
                 throw;
             }
         }
+
+        // La venta lo usa como cliente por defecto
+        public async Task<ApiResponse<ClienteResponse>> ObtenerConsumidorFinalAsync()
+        {
+            try
+            {
+                var clientes = await _clienteRepository.ListarClientesAsync();
+                var consumidorFinal = clientes.FirstOrDefault(c => ConsumidorFinal.Es(c.Cedula));
+
+                if (consumidorFinal == null)
+                {
+                    await _auditoriaService.RegistrarFalloAsync("Obtener Consumidor Final", "No existe el cliente Consumidor final");
+
+                    return new ApiResponse<ClienteResponse>{ IsSuccess = false, Message = Mensajes.MESSAGE_CONSUMIDOR_FINAL_NO_CONFIGURADO };
+                }
+
+                return new ApiResponse<ClienteResponse>{ IsSuccess = true, Message = Mensajes.MESSAGE_QUERY, Data = consumidorFinal };
+            }
+            catch (Exception ex)
+            {
+                await _auditoriaService.RegistrarErrorAsync("Obtener Consumidor Final", ex);
+                throw;
+            }
+        }
+
+        // Quita espacios y guarda como NULL los campos opcionales vacíos (teléfono, correo y dirección)
+        private static void Normalizar(Cliente cliente)
+        {
+            cliente.Nombres = cliente.Nombres?.Trim();
+            cliente.Apellidos = cliente.Apellidos?.Trim();
+            cliente.Cedula = cliente.Cedula?.Trim();
+            cliente.Telefono = VacioANulo(cliente.Telefono);
+            cliente.Correo_Electronico = VacioANulo(cliente.Correo_Electronico);
+            cliente.Direccion = VacioANulo(cliente.Direccion);
+        }
+
+        private static string? VacioANulo(string? valor) =>
+            string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
     }
 }
