@@ -35,8 +35,16 @@ namespace Infrastructure.Repository
 
             using (var reader = await command.ExecuteReaderAsync())
             {
+                int ordinalTotal = Enumerable.Range(0, reader.FieldCount)
+                    .FirstOrDefault(i => reader.GetName(i).Equals("TotalCount", StringComparison.OrdinalIgnoreCase), -1);
+
                 while (await reader.ReadAsync())
                 {
+                    if (ordinalTotal >= 0)
+                    {
+                        totalCount = reader.GetInt32(ordinalTotal);
+                    }
+
                     logs.Add(new Log
                     {
                         Id_Log = reader.GetInt32(0),

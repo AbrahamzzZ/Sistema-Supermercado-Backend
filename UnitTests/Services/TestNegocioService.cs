@@ -151,69 +151,81 @@ public class TestNegocioService
     }
 
     [TestMethod]
-    public async Task ObtenerProductoMasComprado_SiNoHayDatosDebeRetornarError()
+    public async Task ObtenerProductoMasComprado_SiNoHayDatosDebeRetornarListaVacia()
     {
         _mockRepository.Setup(r => r.ObtenerProductoMasComprado()).ReturnsAsync((List<ProductoMasCompradoResponse>)null);
 
         var result = await _service.ObtenerProductoMasComprado();
 
-        Assert.IsFalse(result.IsSuccess);
+        Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(Mensajes.MESSAGE_QUERY_EMPTY, result.Message);
+        Assert.AreEqual(0, result.Data!.Count);
+        _mockAuditoria.Verify(a => a.RegistrarFalloAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     [TestMethod]
-    public async Task ObtenerProductoMasVendido_SiListaVaciaDebeRetornarError()
+    public async Task ObtenerProductoMasVendido_SiListaVaciaDebeRetornarListaVacia()
     {
         _mockRepository.Setup(r => r.ObtenerProductoMasVendido()).ReturnsAsync(new List<ProductoMasVendidoResponse>());
 
         var result = await _service.ObtenerProductoMasVendido();
 
-        Assert.IsFalse(result.IsSuccess);
+        Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(Mensajes.MESSAGE_QUERY_EMPTY, result.Message);
+        Assert.AreEqual(0, result.Data!.Count);
+        _mockAuditoria.Verify(a => a.RegistrarFalloAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     [TestMethod]
-    public async Task ObtenerTopClientes_SiListaVaciaDebeRetornarError()
+    public async Task ObtenerTopClientes_SiListaVaciaDebeRetornarListaVacia()
     {
         _mockRepository.Setup(r => r.ObtenerTopClientes()).ReturnsAsync(new List<TopClienteResponse>());
 
         var result = await _service.ObtenerTopClientes();
 
-        Assert.IsFalse(result.IsSuccess);
+        Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(Mensajes.MESSAGE_QUERY_EMPTY, result.Message);
+        Assert.AreEqual(0, result.Data!.Count);
+        _mockAuditoria.Verify(a => a.RegistrarFalloAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     [TestMethod]
-    public async Task ObtenerTopProveedores_SiListaVaciaDebeRetornarError()
+    public async Task ObtenerTopProveedores_SiListaVaciaDebeRetornarListaVacia()
     {
         _mockRepository.Setup(r => r.ObtenerTopProveedores()).ReturnsAsync(new List<TopProveedorResponse>());
 
         var result = await _service.ObtenerTopProveedores();
 
-        Assert.IsFalse(result.IsSuccess);
+        Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(Mensajes.MESSAGE_QUERY_EMPTY, result.Message);
+        Assert.AreEqual(0, result.Data!.Count);
+        _mockAuditoria.Verify(a => a.RegistrarFalloAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     [TestMethod]
-    public async Task ObtenerViajesTransportista_SiListaVaciaDebeRetornarError()
+    public async Task ObtenerViajesTransportista_SiListaVaciaDebeRetornarListaVacia()
     {
         _mockRepository.Setup(r => r.ObtenerViajesTransportista()).ReturnsAsync(new List<ViajesTransportistaResponse>());
 
         var result = await _service.ObtenerViajesTransportista();
 
-        Assert.IsFalse(result.IsSuccess);
+        Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(Mensajes.MESSAGE_QUERY_EMPTY, result.Message);
+        Assert.AreEqual(0, result.Data!.Count);
+        _mockAuditoria.Verify(a => a.RegistrarFalloAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     [TestMethod]
-    public async Task ObtenerEmpleadosProductivos_SiListaVaciaDebeRetornarError()
+    public async Task ObtenerEmpleadosProductivos_SiListaVaciaDebeRetornarListaVacia()
     {
         _mockRepository.Setup(r => r.ObtenerEmpleadosProductivos()).ReturnsAsync(new List<EmpleadoProductivoResponse>());
 
         var result = await _service.ObtenerEmpleadosProductivos();
 
-        Assert.IsFalse(result.IsSuccess);
+        Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual(Mensajes.MESSAGE_QUERY_EMPTY, result.Message);
+        Assert.AreEqual(0, result.Data!.Count);
+        _mockAuditoria.Verify(a => a.RegistrarFalloAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     [TestMethod]

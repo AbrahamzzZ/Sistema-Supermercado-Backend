@@ -112,9 +112,9 @@ namespace Infrastructure.Services
 
                 if (lista == null || lista.Count == 0)
                 {
-                    await _auditoriaService.RegistrarFalloAsync("Obtener Producto Más Comprado", "No hay datos de productos comprados");
+                    await _auditoriaService.RegistrarExitoAsync("Obtener Producto Más Comprado", "No hay datos de productos comprados");
 
-                    return new ApiResponse<List<ProductoMasCompradoResponse>>{ IsSuccess = false, Message = Mensajes.MESSAGE_QUERY_EMPTY };
+                    return new ApiResponse<List<ProductoMasCompradoResponse>>{ IsSuccess = true, Message = Mensajes.MESSAGE_QUERY_EMPTY, Data = new List<ProductoMasCompradoResponse>() };
                 }
 
                 await _auditoriaService.RegistrarExitoAsync("Obtener Producto Más Comprado", $"Se obtuvieron {lista.Count} registros de productos más comprados");
@@ -136,9 +136,9 @@ namespace Infrastructure.Services
 
                 if (lista == null || lista.Count == 0)
                 {
-                    await _auditoriaService.RegistrarFalloAsync("Obtener Producto Más Vendido", "No hay datos de productos vendidos");
+                    await _auditoriaService.RegistrarExitoAsync("Obtener Producto Más Vendido", "No hay datos de productos vendidos");
 
-                    return new ApiResponse<List<ProductoMasVendidoResponse>>{ IsSuccess = false, Message = Mensajes.MESSAGE_QUERY_EMPTY };
+                    return new ApiResponse<List<ProductoMasVendidoResponse>>{ IsSuccess = true, Message = Mensajes.MESSAGE_QUERY_EMPTY, Data = new List<ProductoMasVendidoResponse>() };
                 }
 
                 await _auditoriaService.RegistrarExitoAsync("Obtener Producto Más Vendido", $"Se obtuvieron {lista.Count} registros de productos más vendidos");
@@ -238,9 +238,9 @@ namespace Infrastructure.Services
 
                 if (lista == null || lista.Count == 0)
                 {
-                    await _auditoriaService.RegistrarFalloAsync("Obtener Top Clientes", "No hay datos de clientes");
+                    await _auditoriaService.RegistrarExitoAsync("Obtener Top Clientes", "No hay datos de clientes");
 
-                    return new ApiResponse<List<TopClienteResponse>>{ IsSuccess = false, Message = Mensajes.MESSAGE_QUERY_EMPTY };
+                    return new ApiResponse<List<TopClienteResponse>>{ IsSuccess = true, Message = Mensajes.MESSAGE_QUERY_EMPTY, Data = new List<TopClienteResponse>() };
                 }
 
                 await _auditoriaService.RegistrarExitoAsync("Obtener Top Clientes", $"Se obtuvieron {lista.Count} clientes principales");
@@ -262,9 +262,9 @@ namespace Infrastructure.Services
 
                 if (lista == null || lista.Count == 0)
                 {
-                    await _auditoriaService.RegistrarFalloAsync("Obtener Top Proveedores", "No hay datos de proveedores");
+                    await _auditoriaService.RegistrarExitoAsync("Obtener Top Proveedores", "No hay datos de proveedores");
 
-                    return new ApiResponse<List<TopProveedorResponse>>{ IsSuccess = false, Message = Mensajes.MESSAGE_QUERY_EMPTY };
+                    return new ApiResponse<List<TopProveedorResponse>>{ IsSuccess = true, Message = Mensajes.MESSAGE_QUERY_EMPTY, Data = new List<TopProveedorResponse>() };
                 }
 
                 await _auditoriaService.RegistrarExitoAsync("Obtener Top Proveedores", $"Se obtuvieron {lista.Count} proveedores principales");
@@ -286,9 +286,9 @@ namespace Infrastructure.Services
 
                 if (lista == null || lista.Count == 0)
                 {
-                    await _auditoriaService.RegistrarFalloAsync("Obtener Viajes Transportista", "No hay datos de viajes");
+                    await _auditoriaService.RegistrarExitoAsync("Obtener Viajes Transportista", "No hay datos de viajes");
 
-                    return new ApiResponse<List<ViajesTransportistaResponse>>{ IsSuccess = false, Message = Mensajes.MESSAGE_QUERY_EMPTY };
+                    return new ApiResponse<List<ViajesTransportistaResponse>>{ IsSuccess = true, Message = Mensajes.MESSAGE_QUERY_EMPTY, Data = new List<ViajesTransportistaResponse>() };
                 }
 
                 await _auditoriaService.RegistrarExitoAsync("Obtener Viajes Transportista", $"Se obtuvieron {lista.Count} registros de viajes");
@@ -310,9 +310,9 @@ namespace Infrastructure.Services
 
                 if (lista == null || lista.Count == 0)
                 {
-                    await _auditoriaService.RegistrarFalloAsync("Obtener Empleados Productivos","No hay datos de empleados productivos");
+                    await _auditoriaService.RegistrarExitoAsync("Obtener Empleados Productivos", "No hay datos de empleados productivos");
 
-                    return new ApiResponse<List<EmpleadoProductivoResponse>>{ IsSuccess = false, Message = Mensajes.MESSAGE_QUERY_EMPTY };
+                    return new ApiResponse<List<EmpleadoProductivoResponse>>{ IsSuccess = true, Message = Mensajes.MESSAGE_QUERY_EMPTY, Data = new List<EmpleadoProductivoResponse>() };
                 }
 
                 await _auditoriaService.RegistrarExitoAsync("Obtener Empleados Productivos", $"Se obtuvieron {lista.Count} empleados productivos");

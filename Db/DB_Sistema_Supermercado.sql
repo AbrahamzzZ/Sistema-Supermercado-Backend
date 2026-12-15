@@ -1588,7 +1588,7 @@ BEGIN
         AND (@HastaExclusivo IS NULL OR FECHA < @HastaExclusivo);
 
     -- Obtener registros paginados
-    SELECT ID_LOG, CODIGO, MENSAJE, DETALLE, ID_USUARIO, FECHA, ENDPOINT, METODO, NIVEL, @TotalCount AS TotalCount FROM LOG
+    SELECT ID_LOG, CODIGO, MENSAJE, DETALLE, ID_USUARIO, FECHA, ENDPOINT, METODO, NIVEL FROM LOG
     WHERE (@Filtro = '' OR CODIGO LIKE @SearchTerm OR MENSAJE LIKE @SearchTerm OR DETALLE LIKE @SearchTerm OR NIVEL LIKE @SearchTerm
             OR ENDPOINT LIKE @SearchTerm OR METODO LIKE @SearchTerm)
         AND (@Desde IS NULL OR FECHA >= @Desde)
@@ -1596,6 +1596,8 @@ BEGIN
     ORDER BY FECHA DESC
     OFFSET (@PageNumber - 1) * @PageSize ROWS
     FETCH NEXT @PageSize ROWS ONLY;
+
+    SELECT @TotalCount AS TotalCount;
 
 END;
 GO
