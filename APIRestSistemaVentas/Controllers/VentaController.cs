@@ -4,6 +4,7 @@ using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using Utilities.Shared;
 
 namespace APIRestSistemaVentas.Controllers
 {
@@ -17,6 +18,22 @@ namespace APIRestSistemaVentas.Controllers
         public VentaController(IVentaService ventaService)
         {
             _ventaService = ventaService;
+        }
+
+        // GET: api/venta/paginacion
+        [HttpGet("paginacion")]
+        [SwaggerOperation(
+            Summary = "Historial de ventas con paginación",
+            Description = "Lista las ventas de la más reciente a la más antigua. Filtra por número de documento o cliente " +
+                          "(nombres, apellidos o cédula) y, opcionalmente, por rango de fechas (desde/hasta, formato yyyy-MM-dd; 'hasta' incluye el día completo)."
+        )]
+        [SwaggerResponse(200, "Página del historial obtenida correctamente (puede venir vacía)")]
+        [SwaggerResponse(400, "Rango de fechas inválido")]
+        [SwaggerResponse(401, "No autorizado")]
+        public async Task<ActionResult<ApiResponse<Paginacion<VentaHistorialResponse>>>> ListarVentasPaginacion(int pageNumber = 1, int pageSize = 10, string filtro = "", DateOnly? desde = null, DateOnly? hasta = null)
+        {
+            var response = await _ventaService.ListarVentasPaginacionAsync(pageNumber, pageSize, filtro, desde, hasta);
+            return response.IsSuccess ? Ok(response) : BadRequest(response);
         }
 
         // GET: api/venta/{numeroDocumento}
