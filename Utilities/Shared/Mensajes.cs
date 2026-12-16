@@ -4,6 +4,7 @@
     {
         public const string MESSAGE_QUERY = "Consulta exitosa.";
         public const string MESSAGE_QUERY_EMPTY = "No se encontraron registros.";
+        public const string MESSAGE_RANGO_FECHAS_INVALIDO = "La fecha 'desde' no puede ser posterior a la fecha 'hasta'.";
         public const string MESSAGE_QUERY_NOT_FOUND = "No se encontró nada con ese ID.";
         public const string MESSAGE_REGISTER = "Se registró correctamente.";
         public const string MESSAGE_REGISTER_FAILLED = "Error al registrar.";

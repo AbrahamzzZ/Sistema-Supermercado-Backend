@@ -1,6 +1,8 @@
 ﻿using Domain.Contexts;
 using Domain.Models.Dto.Response.Compra;
+using Infrastructure.Helpers;
 using Infrastructure.Repository.InterfacesRepository;
+using Utilities.Shared;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
@@ -34,6 +36,23 @@ namespace Infrastructure.Repository
             }
 
             return nuevoNumero;
+        }
+
+        public Task<Paginacion<CompraHistorialResponse>> ListarComprasPaginacionAsync(int pageNumber, int pageSize, string filtro, DateOnly? desde, DateOnly? hasta)
+        {
+            return PaginacionHelper.EjecutarHistorialAsync(_context, "PA_LISTA_COMPRA_PAGINACION", pageNumber, pageSize, filtro, desde, hasta,
+                reader => new CompraHistorialResponse
+                {
+                    Id_Compra = reader.GetInt32(reader.GetOrdinal("ID_COMPRA")),
+                    Numero_Documento = PaginacionHelper.TextoONulo(reader, "NUMERO_DOCUMENTO"),
+                    Tipo_Documento = PaginacionHelper.TextoONulo(reader, "TIPO_DOCUMENTO"),
+                    Fecha_Compra = PaginacionHelper.FechaOMinimo(reader, "FECHA_COMPRA"),
+                    Nombre_Proveedor = PaginacionHelper.TextoONulo(reader, "NOMBRE_PROVEEDOR"),
+                    Nombre_Transportista = PaginacionHelper.TextoONulo(reader, "NOMBRE_TRANSPORTISTA"),
+                    Nombre_Sucursal = PaginacionHelper.TextoONulo(reader, "NOMBRE_SUCURSAL"),
+                    Nombre_Usuario = PaginacionHelper.TextoONulo(reader, "NOMBRE_USUARIO"),
+                    Monto_Total = PaginacionHelper.DecimalOCero(reader, "MONTO_TOTAL")
+                });
         }
 
         public async Task<CompraResponse?> ObtenerCompraAsync(string numeroDocumento)

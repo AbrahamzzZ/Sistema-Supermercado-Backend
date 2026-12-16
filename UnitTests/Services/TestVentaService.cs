@@ -177,4 +177,54 @@ public class TestVentaService
 
         _mockAuditoria.Verify(a => a.RegistrarErrorAsync("Obtener Venta", excepcion), Times.Once);
     }
+
+    [TestMethod]
+    public async Task ListarVentasPaginacionAsync_DebeRetornarLaPagina()
+    {
+        var pagina = new Paginacion<VentaHistorialResponse> { Items = [new VentaHistorialResponse { Id_Venta = 1, Numero_Documento = "00001", Monto_Total = 25 }], TotalCount = 1, PageNumber = 1, PageSize = 10 };
+        var desde = new DateOnly(2026, 12, 1);
+        var hasta = new DateOnly(2026, 12, 15);
+        _mockRepository.Setup(r => r.ListarVentasPaginacionAsync(1, 10, "ana", desde, hasta)).ReturnsAsync(pagina);
+
+        var result = await _service.ListarVentasPaginacionAsync(1, 10, "ana", desde, hasta);
+
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(Mensajes.MESSAGE_QUERY, result.Message);
+        Assert.AreSame(pagina, result.Data);
+    }
+
+    [TestMethod]
+    public async Task ListarVentasPaginacionAsync_SinResultadosDebeRetornarPaginaVaciaSinError()
+    {
+        _mockRepository.Setup(r => r.ListarVentasPaginacionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null, null))
+            .ReturnsAsync(new Paginacion<VentaHistorialResponse> { PageNumber = 1, PageSize = 10 });
+
+        var result = await _service.ListarVentasPaginacionAsync(1, 10, "inexistente");
+
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(Mensajes.MESSAGE_QUERY_EMPTY, result.Message);
+        Assert.AreEqual(0, result.Data!.Items.Count);
+        _mockAuditoria.Verify(a => a.RegistrarFalloAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ListarVentasPaginacionAsync_SiDesdeEsPosteriorAHastaDebeRetornarError()
+    {
+        var result = await _service.ListarVentasPaginacionAsync(1, 10, "", new DateOnly(2026, 12, 15), new DateOnly(2026, 12, 1));
+
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(Mensajes.MESSAGE_RANGO_FECHAS_INVALIDO, result.Message);
+        _mockRepository.Verify(r => r.ListarVentasPaginacionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ListarVentasPaginacionAsync_DebeNormalizarPaginaYTamanio()
+    {
+        _mockRepository.Setup(r => r.ListarVentasPaginacionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), null, null))
+            .ReturnsAsync(new Paginacion<VentaHistorialResponse>());
+
+        await _service.ListarVentasPaginacionAsync(0, 5000, null!);
+
+        _mockRepository.Verify(r => r.ListarVentasPaginacionAsync(1, 100, "", null, null), Times.Once);
+    }
 }
