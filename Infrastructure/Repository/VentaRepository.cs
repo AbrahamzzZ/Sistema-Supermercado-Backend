@@ -1,5 +1,6 @@
 ﻿using Domain.Contexts;
 using Domain.Models.Dto.Response.Venta;
+using Infrastructure.Helpers;
 using Infrastructure.Repository.InterfacesRepository;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,23 @@ namespace Infrastructure.Repository
         public VentaRepository(SistemaSupermercadoContext context)
         {
             _context = context;
+        }
+
+        public Task<Paginacion<VentaHistorialResponse>> ListarVentasPaginacionAsync(int pageNumber, int pageSize, string filtro, DateOnly? desde, DateOnly? hasta)
+        {
+            return PaginacionHelper.EjecutarHistorialAsync(_context, "PA_LISTA_VENTA_PAGINACION", pageNumber, pageSize, filtro, desde, hasta,
+                reader => new VentaHistorialResponse
+                {
+                    Id_Venta = reader.GetInt32(reader.GetOrdinal("ID_VENTA")),
+                    Numero_Documento = PaginacionHelper.TextoONulo(reader, "NUMERO_DOCUMENTO"),
+                    Tipo_Documento = PaginacionHelper.TextoONulo(reader, "TIPO_DOCUMENTO"),
+                    Fecha_Venta = PaginacionHelper.FechaOMinimo(reader, "FECHA_VENTA"),
+                    Nombre_Cliente = PaginacionHelper.TextoONulo(reader, "NOMBRE_CLIENTE"),
+                    Cedula_Cliente = PaginacionHelper.TextoONulo(reader, "CEDULA_CLIENTE"),
+                    Nombre_Sucursal = PaginacionHelper.TextoONulo(reader, "NOMBRE_SUCURSAL"),
+                    Nombre_Usuario = PaginacionHelper.TextoONulo(reader, "NOMBRE_USUARIO"),
+                    Monto_Total = PaginacionHelper.DecimalOCero(reader, "MONTO_TOTAL")
+                });
         }
 
         public async Task<VentaResponse?> ObtenerVentaAsync(string numeroDocumento)
