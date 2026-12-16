@@ -121,4 +121,30 @@ public class TestVentaController
         Assert.AreEqual(400, badResult.StatusCode);
         Assert.AreEqual(response, badResult.Value);
     }
+
+    [TestMethod]
+    public async Task ListarVentasPaginacion_DebeRetornarOk()
+    {
+        var response = new ApiResponse<Paginacion<VentaHistorialResponse>> { IsSuccess = true, Message = "OK", Data = new Paginacion<VentaHistorialResponse>() };
+        _mockService.Setup(s => s.ListarVentasPaginacionAsync(2, 20, "abc", null, null)).ReturnsAsync(response);
+
+        var actionResult = await _controller.ListarVentasPaginacion(2, 20, "abc");
+        var okResult = actionResult.Result as OkObjectResult;
+
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(response, okResult.Value);
+    }
+
+    [TestMethod]
+    public async Task ListarVentasPaginacion_RangoInvalidoDebeRetornarBadRequest()
+    {
+        var response = new ApiResponse<Paginacion<VentaHistorialResponse>> { IsSuccess = false, Message = Mensajes.MESSAGE_RANGO_FECHAS_INVALIDO };
+        var desde = new DateOnly(2026, 12, 15);
+        var hasta = new DateOnly(2026, 12, 1);
+        _mockService.Setup(s => s.ListarVentasPaginacionAsync(1, 10, "", desde, hasta)).ReturnsAsync(response);
+
+        var actionResult = await _controller.ListarVentasPaginacion(1, 10, "", desde, hasta);
+
+        Assert.IsInstanceOfType(actionResult.Result, typeof(BadRequestObjectResult));
+    }
 }

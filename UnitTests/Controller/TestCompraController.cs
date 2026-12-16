@@ -131,4 +131,30 @@ public class TestCompraController
         Assert.AreEqual(400, badResult.StatusCode);
         Assert.AreEqual(response, badResult.Value);
     }
+
+    [TestMethod]
+    public async Task ListarComprasPaginacion_DebeRetornarOk()
+    {
+        var response = new ApiResponse<Paginacion<CompraHistorialResponse>> { IsSuccess = true, Message = "OK", Data = new Paginacion<CompraHistorialResponse>() };
+        _mockService.Setup(s => s.ListarComprasPaginacionAsync(2, 20, "abc", null, null)).ReturnsAsync(response);
+
+        var actionResult = await _controller.ListarComprasPaginacion(2, 20, "abc");
+        var okResult = actionResult.Result as OkObjectResult;
+
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(response, okResult.Value);
+    }
+
+    [TestMethod]
+    public async Task ListarComprasPaginacion_RangoInvalidoDebeRetornarBadRequest()
+    {
+        var response = new ApiResponse<Paginacion<CompraHistorialResponse>> { IsSuccess = false, Message = Mensajes.MESSAGE_RANGO_FECHAS_INVALIDO };
+        var desde = new DateOnly(2026, 12, 15);
+        var hasta = new DateOnly(2026, 12, 1);
+        _mockService.Setup(s => s.ListarComprasPaginacionAsync(1, 10, "", desde, hasta)).ReturnsAsync(response);
+
+        var actionResult = await _controller.ListarComprasPaginacion(1, 10, "", desde, hasta);
+
+        Assert.IsInstanceOfType(actionResult.Result, typeof(BadRequestObjectResult));
+    }
 }
