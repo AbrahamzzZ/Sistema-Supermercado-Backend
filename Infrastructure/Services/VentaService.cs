@@ -12,6 +12,7 @@ namespace Infrastructure.Services
     {
         // Límite del SRI para facturar a Consumidor final en el Régimen General (USD 200 en RIMPE Negocio Popular)
         private const decimal LimiteConsumidorFinalPorDefecto = 50m;
+        private const int TamanioMaximoPagina = 100;
 
         private readonly IVentaRepository _ventaRepository;
         private readonly IValidator<Ventas> _validator;
@@ -26,6 +27,34 @@ namespace Infrastructure.Services
             _auditoriaService = auditoriaService;
             _currentUser = currentUser;
             _limiteConsumidorFinal = configuration.GetValue<decimal?>("Facturacion:LimiteConsumidorFinal") ?? LimiteConsumidorFinalPorDefecto;
+        }
+
+        public async Task<ApiResponse<Paginacion<VentaHistorialResponse>>> ListarVentasPaginacionAsync(int pageNumber, int pageSize, string filtro = "", DateOnly? desde = null, DateOnly? hasta = null)
+        {
+            if (desde.HasValue && hasta.HasValue && desde.Value > hasta.Value)
+            {
+                return new ApiResponse<Paginacion<VentaHistorialResponse>> { IsSuccess = false, Message = Mensajes.MESSAGE_RANGO_FECHAS_INVALIDO };
+            }
+
+            pageNumber = Math.Max(pageNumber, 1);
+            pageSize = Math.Clamp(pageSize, 1, TamanioMaximoPagina);
+
+            try
+            {
+                var pagina = await _ventaRepository.ListarVentasPaginacionAsync(pageNumber, pageSize, filtro ?? "", desde, hasta);
+
+                await _auditoriaService.RegistrarExitoAsync("Listar Ventas Paginación", $"Página {pageNumber}, {pagina.Items.Count} de {pagina.TotalCount} ventas. Filtro: {filtro}");
+
+                // Un historial sin resultados no es un error: se devuelve la página vacía para que la pantalla muestre su estado vacío
+                var mensaje = pagina.Items.Count == 0 ? Mensajes.MESSAGE_QUERY_EMPTY : Mensajes.MESSAGE_QUERY;
+
+                return new ApiResponse<Paginacion<VentaHistorialResponse>> { IsSuccess = true, Message = mensaje, Data = pagina };
+            }
+            catch (Exception ex)
+            {
+                await _auditoriaService.RegistrarErrorAsync("Listar Ventas Paginación", ex);
+                throw;
+            }
         }
 
         public async Task<ApiResponse<VentaResponse>> ObtenerVentaAsync(string numeroDocumento)
