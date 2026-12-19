@@ -53,8 +53,8 @@ namespace Infrastructure.Repository
                         Cedula = reader.GetString(4),
                         Telefono = reader.IsDBNull(5) ? null : reader.GetString(5),
                         Correo_Electronico = reader.IsDBNull(6) ? null : reader.GetString(6),
-                        Fecha_Creacion = reader.GetDateTime(7),
-                        Direccion = reader.IsDBNull(8) ? null : reader.GetString(8)
+                        Direccion = reader.IsDBNull(7) ? null : reader.GetString(7),
+                        Fecha_Creacion = reader.IsDBNull(8) ? null : reader.GetDateTime(8)
                     });
                 }
 
@@ -84,7 +84,7 @@ namespace Infrastructure.Repository
             var idParam = new SqlParameter("@Id_Cliente", SqlDbType.Int) { Direction = ParameterDirection.Output };
 
             await _context.Database.ExecuteSqlRawAsync(
-                "EXEC PA_REGISTRAR_CLIENTE @Codigo, @Nombres, @Apellidos, @Cedula, @Telefono, @Correo_Electronico, @Usuario_Creacion, @Direccion, @Id_Cliente OUT",
+                "EXEC PA_REGISTRAR_CLIENTE @Codigo = @Codigo, @Nombres = @Nombres, @Apellidos = @Apellidos, @Cedula = @Cedula, @Telefono = @Telefono, @Correo_Electronico = @Correo_Electronico, @Direccion = @Direccion, @Usuario_Creacion = @Usuario_Creacion, @Id_Cliente = @Id_Cliente OUT",
                 new SqlParameter("@Codigo", cliente.Codigo ?? (object)DBNull.Value),
                 new SqlParameter("@Nombres", cliente.Nombres ?? (object)DBNull.Value),
                 new SqlParameter("@Apellidos", cliente.Apellidos ?? (object)DBNull.Value),
