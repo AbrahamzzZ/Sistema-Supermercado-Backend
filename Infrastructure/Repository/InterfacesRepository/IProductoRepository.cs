@@ -7,6 +7,7 @@ namespace Infrastructure.Repository.InterfacesRepository
     public interface IProductoRepository
     {
         Task<List<ProductoCategoriaResponse>> ListarProductosAsync();
+        Task<List<ProductoStockResponse>> ListarStockSucursalAsync(int idSucursal);
         Task<Paginacion<ProductoCategoriaResponse>> ListarProductosPaginacionAsync(int pageNumber, int pageSize, string filtro);
         Task<ProductoResponse?> ObtenerProductoAsync(int idProducto);
         Task<int> RegistrarProductoAsync(Producto producto, int usuarioCreacion);
