@@ -49,6 +49,41 @@ namespace Infrastructure.Services
             }
         }
 
+        public async Task<ApiResponse<List<ProductoStockResponse>>> ListarStockSucursalAsync(int idSucursal)
+        {
+            try
+            {
+                if (idSucursal <= 0)
+                {
+                    await _auditoriaService.RegistrarFalloAsync(
+                        "Listar Stock por Sucursal",
+                        "La sucursal seleccionada no es válida");
+                    return new ApiResponse<List<ProductoStockResponse>>
+                    {
+                        IsSuccess = false,
+                        Message = "Debe seleccionar una sucursal válida."
+                    };
+                }
+
+                var stock = await _productoRepository.ListarStockSucursalAsync(idSucursal);
+                await _auditoriaService.RegistrarExitoAsync(
+                    "Listar Stock por Sucursal",
+                    $"Se obtuvo el stock de {stock.Count} productos para la sucursal {idSucursal}");
+
+                return new ApiResponse<List<ProductoStockResponse>>
+                {
+                    IsSuccess = true,
+                    Message = Mensajes.MESSAGE_QUERY,
+                    Data = stock
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditoriaService.RegistrarErrorAsync("Listar Stock por Sucursal", ex);
+                throw;
+            }
+        }
+
         public async Task<ApiResponse<Paginacion<ProductoCategoriaResponse>>> ListarProductosPaginacionAsync(int pageNumber, int pageSize, string filtro = "")
         {
             try
