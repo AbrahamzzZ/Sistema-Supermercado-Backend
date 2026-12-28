@@ -58,6 +58,39 @@ public class TestProductoService
     }
 
     [TestMethod]
+    public async Task ListarStockSucursalAsync_DebeRetornarStockDeLaSucursal()
+    {
+        var stock = new List<ProductoStockResponse>
+        {
+            new ProductoStockResponse
+            {
+                Id_Producto = 1,
+                Stock = 12,
+                Precio_Compra = 1,
+                Precio_Venta = 2
+            }
+        };
+        _mockRepository.Setup(r => r.ListarStockSucursalAsync(5)).ReturnsAsync(stock);
+
+        var result = await _service.ListarStockSucursalAsync(5);
+
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(12, result.Data[0].Stock);
+        _mockRepository.Verify(r => r.ListarStockSucursalAsync(5), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ListarStockSucursalAsync_DebeRechazarSucursalInvalida()
+    {
+        var result = await _service.ListarStockSucursalAsync(0);
+
+        Assert.IsFalse(result.IsSuccess);
+        _mockRepository.Verify(
+            r => r.ListarStockSucursalAsync(It.IsAny<int>()),
+            Times.Never);
+    }
+
+    [TestMethod]
     public async Task ObtenerProductoAsync_DebeRetornarExito_CuandoExiste()
     {
         var producto = new ProductoResponse { Id_Producto = 1, Nombre_Producto = "Producto A" };

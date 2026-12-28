@@ -57,9 +57,10 @@ builder.Services.AddAuthentication(options =>
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(claveSecreta))
     };
 
-    // Un token válido no basta: el usuario debe seguir activo y con el mismo rol (efecto en ~1 minuto)
     options.Events = new JwtBearerEvents
     {
+        OnMessageReceived = CookieSesion.LeerToken,
+
         OnTokenValidated = async context =>
         {
             var principal = context.Principal;
@@ -85,12 +86,13 @@ builder.Services.AddLimpiezaLog(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 
-// Creacion de una nueva politica
+// CORS: la cookie de sesión exige orígenes explícitos y AllowCredentials (no se permite AllowAnyOrigin)
+var origenesPermitidos = builder.Configuration.GetSection("Cors:OrigenesPermitidos").Get<string[]>() is { Length: > 0 } origenes ? origenes : new[] { "http://localhost:4200" };
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("NuevaPolitica", app =>
     {
-        app.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+        app.WithOrigins(origenesPermitidos).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
     });
 });
 

@@ -1,4 +1,6 @@
-﻿namespace Domain.Models;
+﻿using System.Text.Json.Serialization;
+
+namespace Domain.Models;
 
 public partial class Menu
 {
@@ -10,6 +12,7 @@ public partial class Menu
 
     public string? NombreIcono { get; set; }
 
+    [JsonPropertyName("fecha_Creacion")]
     public DateTime? FechaCreacion { get; set; }
 
     public virtual ICollection<Permiso> Permisos { get; set; } = new List<Permiso>();

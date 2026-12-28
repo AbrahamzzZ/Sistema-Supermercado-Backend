@@ -6,7 +6,6 @@ using Microsoft.Extensions.Options;
 
 namespace APIRestSistemaVentas.Tareas
 {
-    // Sección "LimpiezaLog" de appsettings.json
     public class LimpiezaLogOptions
     {
         public bool Habilitada { get; set; } = true;
@@ -16,7 +15,7 @@ namespace APIRestSistemaVentas.Tareas
         public int TamanoLote { get; set; } = 5000;
     }
 
-    // Tarea en segundo plano que borra una vez al día los LOG antiguos (PA_LIMPIAR_LOG).
+    // Tarea en segundo plano que borra una vez al día los LOG antiguos.
     public class LimpiezaLogService : BackgroundService
     {
         private readonly IServiceScopeFactory _scopeFactory;

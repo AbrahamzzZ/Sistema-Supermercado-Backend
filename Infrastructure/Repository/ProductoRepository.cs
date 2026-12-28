@@ -26,6 +26,30 @@ namespace Infrastructure.Repository
                 .ToListAsync();
         }
 
+        public async Task<List<ProductoStockResponse>> ListarStockSucursalAsync(int idSucursal)
+        {
+            await using var connectionScope = await DbConnectionHelper.OpenConnectionScopeAsync(_context);
+            using var command = _context.Database.GetDbConnection().CreateCommand();
+            command.CommandText = "PA_LISTA_PRODUCTO_STOCK_SUCURSAL";
+            command.CommandType = CommandType.StoredProcedure;
+            command.Parameters.Add(new SqlParameter("@Id_Sucursal", idSucursal));
+
+            var stock = new List<ProductoStockResponse>();
+            using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                stock.Add(new ProductoStockResponse
+                {
+                    Id_Producto = reader.GetInt32(0),
+                    Stock = reader.GetInt32(1),
+                    Precio_Compra = reader.GetDecimal(2),
+                    Precio_Venta = reader.GetDecimal(3)
+                });
+            }
+
+            return stock;
+        }
+
         public async Task<Paginacion<ProductoCategoriaResponse>> ListarProductosPaginacionAsync(int pageNumber, int pageSize, string filtro)
         {
 

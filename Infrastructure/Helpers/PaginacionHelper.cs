@@ -63,6 +63,12 @@ namespace Infrastructure.Helpers
             return reader.IsDBNull(ordinal) ? DateTime.MinValue : reader.GetDateTime(ordinal);
         }
 
+        public static DateTime? FechaONula(DbDataReader reader, string columna)
+        {
+            int ordinal = reader.GetOrdinal(columna);
+            return reader.IsDBNull(ordinal) ? null : reader.GetDateTime(ordinal);
+        }
+
         public static decimal DecimalOCero(DbDataReader reader, string columna)
         {
             int ordinal = reader.GetOrdinal(columna);
