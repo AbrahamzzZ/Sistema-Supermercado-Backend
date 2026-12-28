@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using Utilities.Shared;
+using APIRestSistemaVentas.Security;
 using Utilities.Security;
 
 namespace APIRestSistemaVentas.Controllers
@@ -76,12 +77,12 @@ namespace APIRestSistemaVentas.Controllers
         [HttpPost("login")]
         [SwaggerOperation(
             Summary = "Iniciar sesión",
-            Description = "Valida las credenciales del usuario y genera un token JWT si son correctas."
+            Description = "Valida las credenciales, deja el token JWT en una cookie HttpOnly y retorna los datos de la sesión."
         )]
-        [SwaggerResponse(200, "Login exitoso, retorna el token")]
+        [SwaggerResponse(200, "Login exitoso: cookie de sesión creada")]
         [SwaggerResponse(401, "Credenciales incorrectas")]
 
-        public async Task<ActionResult<ApiResponse<UsuarioRolResponse>>> IniciarSesion([FromBody] LoginRequest login)
+        public async Task<ActionResult<ApiResponse<SesionResponse>>> IniciarSesion([FromBody] LoginRequest login)
         {
             var response = await _usuarioService.IniciarSesionAsync(login);
 
@@ -95,7 +96,35 @@ namespace APIRestSistemaVentas.Controllers
 
             string tokenGenerado = _token.GenerarToken(response.Data, menusResponse.Data!);
 
-            return Ok(new ApiResponse<object>{ IsSuccess = true, Message = Mensajes.MESSAGE_TOKEN, Data = new { token = tokenGenerado }});
+            // El token ya no va en el cuerpo
+            CookieSesion.Escribir(HttpContext, tokenGenerado);
+
+            return Ok(new ApiResponse<SesionResponse>{ IsSuccess = true, Message = Mensajes.MESSAGE_TOKEN, Data = CookieSesion.Datos(tokenGenerado) });
+        }
+
+        // GET: api/usuario/sesion
+        [Authorize]
+        [HttpGet("sesion")]
+        [SwaggerOperation(
+            Summary = "Sesión actual",
+            Description = "Retorna los datos del usuario de la cookie de sesión (el frontend la consulta al recargar la página)."
+        )]
+        [SwaggerResponse(200, "Sesión vigente")]
+        [SwaggerResponse(401, "No hay sesión o expiró")]
+        public ActionResult<ApiResponse<SesionResponse>> ObtenerSesion()
+        {
+            return Ok(new ApiResponse<SesionResponse> { IsSuccess = true, Message = Mensajes.MESSAGE_QUERY, Data = CookieSesion.Datos(User.Claims) });
+        }
+
+        // POST: api/usuario/logout
+        [AllowAnonymous]
+        [HttpPost("logout")]
+        [SwaggerOperation(Summary = "Cerrar sesión", Description = "Elimina la cookie de sesión.")]
+        [SwaggerResponse(200, "Sesión cerrada")]
+        public ActionResult<ApiResponse<object>> CerrarSesion()
+        {
+            CookieSesion.Borrar(HttpContext);
+            return Ok(new ApiResponse<object> { IsSuccess = true, Message = "Sesión cerrada." });
         }
 
         // POST: api/usuario
