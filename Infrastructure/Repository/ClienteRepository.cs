@@ -42,19 +42,20 @@ namespace Infrastructure.Repository
 
             using (var reader = await command.ExecuteReaderAsync())
             {
+                // Por nombre de columna: la vista puede tener otro orden (p. ej. DIRECCION agregada con ALTER al final)
                 while (await reader.ReadAsync())
                 {
                     clientes.Add(new ClienteResponse
                     {
-                        Id_Cliente = reader.GetInt32(0),
-                        Codigo = reader.GetString(1),
-                        Nombres = reader.GetString(2),
-                        Apellidos = reader.GetString(3),
-                        Cedula = reader.GetString(4),
-                        Telefono = reader.IsDBNull(5) ? null : reader.GetString(5),
-                        Correo_Electronico = reader.IsDBNull(6) ? null : reader.GetString(6),
-                        Direccion = reader.IsDBNull(7) ? null : reader.GetString(7),
-                        Fecha_Creacion = reader.IsDBNull(8) ? null : reader.GetDateTime(8)
+                        Id_Cliente = reader.GetInt32(reader.GetOrdinal("ID_CLIENTE")),
+                        Codigo = PaginacionHelper.TextoONulo(reader, "CODIGO"),
+                        Nombres = PaginacionHelper.TextoONulo(reader, "NOMBRES"),
+                        Apellidos = PaginacionHelper.TextoONulo(reader, "APELLIDOS"),
+                        Cedula = PaginacionHelper.TextoONulo(reader, "CEDULA"),
+                        Telefono = PaginacionHelper.TextoONulo(reader, "TELEFONO"),
+                        Correo_Electronico = PaginacionHelper.TextoONulo(reader, "CORREO_ELECTRONICO"),
+                        Direccion = PaginacionHelper.TextoONulo(reader, "DIRECCION"),
+                        Fecha_Creacion = PaginacionHelper.FechaONula(reader, "FECHA_CREACION")
                     });
                 }
 
