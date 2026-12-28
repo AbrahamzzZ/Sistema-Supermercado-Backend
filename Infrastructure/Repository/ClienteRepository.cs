@@ -42,7 +42,6 @@ namespace Infrastructure.Repository
 
             using (var reader = await command.ExecuteReaderAsync())
             {
-                // Por nombre de columna: la vista puede tener otro orden (p. ej. DIRECCION agregada con ALTER al final)
                 while (await reader.ReadAsync())
                 {
                     clientes.Add(new ClienteResponse
