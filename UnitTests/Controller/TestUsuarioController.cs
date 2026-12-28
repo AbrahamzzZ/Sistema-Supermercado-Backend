@@ -1,4 +1,7 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using APIRestSistemaVentas.Controllers;
+using APIRestSistemaVentas.Security;
 using Domain.Models;
 using Domain.Models.Dto.Request;
 using Domain.Models.Dto.Response.Usuario;
@@ -6,6 +9,7 @@ using Infrastructure.Repository.InterfacesBusiness;
 using Infrastructure.Repository.InterfacesRepository;
 using Infrastructure.Repository.InterfacesServices;
 using Infrastructure.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Utilities.Shared;
@@ -30,7 +34,21 @@ public class TestUsuarioController
             _mockService.Object,
             _mockToken.Object,
             _mockMenuService.Object);
+        _controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
     }
+
+    private static string TokenDePrueba() =>
+        new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(
+            claims: new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, "1"),
+                new Claim(ClaimTypes.Name, "Ana Torres"),
+                new Claim(ClaimTypes.Role, "Administrador"),
+                new Claim("codigo", "USU-001"),
+                new Claim("permiso", "/venta"),
+                new Claim("permiso", "/log")
+            },
+            expires: DateTime.UtcNow.AddMinutes(30)));
 
     [TestMethod]
     public async Task ListarUsuarios_DeberiaRetornarOk()
@@ -72,10 +90,58 @@ public class TestUsuarioController
             { IsSuccess = true, Data = new List<Menu>() });
 
         _mockToken.Setup(t => t.GenerarToken(usuario, It.IsAny<List<Menu>>()))
-            .Returns("token_fake");
+            .Returns(TokenDePrueba());
 
         var result = await _controller.IniciarSesion(login);
+        var ok = result.Result as OkObjectResult;
+        Assert.IsNotNull(ok);
+
+        // El token va en una cookie HttpOnly y no en el cuerpo de la respuesta
+        var cookie = _controller.HttpContext.Response.Headers.SetCookie.ToString();
+        StringAssert.StartsWith(cookie, CookieSesion.Nombre + "=");
+        StringAssert.Contains(cookie.ToLowerInvariant(), "httponly");
+        StringAssert.Contains(cookie.ToLowerInvariant(), "samesite=strict");
+
+        var sesion = ((ApiResponse<SesionResponse>)ok.Value!).Data!;
+        Assert.AreEqual(1, sesion.Id_Usuario);
+        Assert.AreEqual("Ana Torres", sesion.Nombre_Completo);
+        Assert.AreEqual("Administrador", sesion.Rol);
+        Assert.AreEqual("USU-001", sesion.Codigo);
+        CollectionAssert.AreEqual(new[] { "/venta", "/log" }, sesion.Permisos);
+        Assert.IsTrue(sesion.Expira > DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+    }
+
+    [TestMethod]
+    public void ObtenerSesion_DevuelveLosDatosDelUsuarioAutenticado()
+    {
+        _controller.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, "7"),
+            new Claim(ClaimTypes.Name, "Luis Paz"),
+            new Claim(ClaimTypes.Role, "Empleado"),
+            new Claim("permiso", "/venta"),
+            new Claim("exp", "1893456000")
+        }, "Bearer"));
+
+        var ok = _controller.ObtenerSesion().Result as OkObjectResult;
+
+        var sesion = ((ApiResponse<SesionResponse>)ok!.Value!).Data!;
+        Assert.AreEqual(7, sesion.Id_Usuario);
+        Assert.AreEqual("Luis Paz", sesion.Nombre_Completo);
+        Assert.AreEqual("Empleado", sesion.Rol);
+        CollectionAssert.AreEqual(new[] { "/venta" }, sesion.Permisos);
+        Assert.AreEqual(1893456000, sesion.Expira);
+    }
+
+    [TestMethod]
+    public void CerrarSesion_BorraLaCookie()
+    {
+        var result = _controller.CerrarSesion();
+
         Assert.IsInstanceOfType(result.Result, typeof(OkObjectResult));
+        var cookie = _controller.HttpContext.Response.Headers.SetCookie.ToString();
+        StringAssert.StartsWith(cookie, CookieSesion.Nombre + "=;");
+        StringAssert.Contains(cookie.ToLowerInvariant(), "expires=thu, 01 jan 1970");
     }
 
     [TestMethod]

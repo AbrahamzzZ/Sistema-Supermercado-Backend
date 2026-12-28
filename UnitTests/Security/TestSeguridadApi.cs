@@ -77,6 +77,21 @@ public class TestSeguridadApi
         Assert.AreEqual(0, Autorizaciones(typeof(UsuarioController), nameof(UsuarioController.IniciarSesion)).Length);
     }
 
+    [TestMethod]
+    public void Logout_EsPublico_ParaBorrarLaCookieAunqueElTokenHayaExpirado()
+    {
+        var metodo = typeof(UsuarioController).GetMethod(nameof(UsuarioController.CerrarSesion))!;
+        Assert.IsNotNull(metodo.GetCustomAttribute<AllowAnonymousAttribute>());
+    }
+
+    [TestMethod]
+    public void Sesion_ExigeEstarAutenticado_PeroNoAdministrador()
+    {
+        var autorizaciones = Autorizaciones(typeof(UsuarioController), nameof(UsuarioController.ObtenerSesion));
+        Assert.IsTrue(autorizaciones.Length > 0);
+        Assert.IsFalse(SoloAdministrador(typeof(UsuarioController), nameof(UsuarioController.ObtenerSesion)));
+    }
+
     private static HttpContext Contexto(string ruta, string? idUsuario = null)
     {
         var contexto = new DefaultHttpContext();
